@@ -1,0 +1,13 @@
+* text=auto
+*.py text eol=lf
+*.md text eol=lf
+*.toml text eol=lf
+*.yml text eol=lf
+*.json text eol=lf
+*.ipynb text eol=lf
+*.svg text eol=lf -diff
+*.csv text eol=lf
+*.pdf binary
+*.png binary
+*.npz binary
+examples/showcase/* linguist-generated=true
