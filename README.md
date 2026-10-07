@@ -61,6 +61,8 @@ These are velocity projections. Cross sections, local density, nuclear form fact
 
 ## Validation
 
+The [scientific audit dated 7 October 2026](docs/scientific-audit.md) checks additional physical identities, connects the implementation to recent literature, and states the conditions required for real-data interpretation.
+
 ![Projection and histogram refinement checks](examples/showcase/validation.png)
 
 The tests check physical identities and independent reference cases: elastic kinematics, normalization over signed offsets, inverse-speed units, boost sign, rotation invariance, weighted particles, nonuniform histogram volumes, refinement, and saved-map coordinate ordering. Integration tests cover the input schema, provenance, figure exports, and failure cases. CI is configured for Linux and Windows on Python 3.11-3.13.

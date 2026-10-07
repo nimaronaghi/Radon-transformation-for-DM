@@ -24,6 +24,8 @@ This is a midpoint approximation, not an exact plane/voxel intersection integral
 
 ## Analytical checks and error measures
 
+The angular integral obeys `integral fhat_h(w,q) dOmega = 2*pi*eta_h(abs(w))`, rather than a unit sky normalization. Independent sphere quadrature checks this against an erf expression. With Gaussian kernels, eta_h belongs to the 3D smoothed velocity distribution; it is not the unsmoothed empirical inverse-speed sum. Smoothing also adds tails outside original finite velocity support, so kernel leakage near an escape-speed boundary requires a bandwidth study.
+
 A Gaussian with mean `mu` and covariance `Sigma` projects to a one-dimensional Gaussian with mean `q·mu` and variance `qᵀ Sigma q` (Gondolo, Eq. 34). Gaussian regularization adds `h²` to that variance. Linearity gives the mixture reference.
 
 The demo compares all sky cells with that smoothed reference. Cells have equal solid angle, so the reported cellwise RMS is an angular RMS quadrature estimate. Each energy's RMS is divided by the reference's largest sampled sky value. Near-zero map tails therefore cannot blow up the metric, but it must not be called a pointwise relative error. The residual map uses the same per-energy peak convention. The pipeline rejects analytical comparisons that entirely underflow to zero at a requested energy.
@@ -37,6 +39,8 @@ The grid is uniform in longitude and sine of latitude; each cell has solid angle
 The Mollweide abscissa uses `-l` so longitude increases to the left, with l=0 at the center. There is one array ordering from calculation through export and plotting. Matplotlib performs the sky projection; no inverse-projection pixel filtering discards coordinate relationships. PDFs rasterize the colored map meshes while retaining vector axes and searchable text.
 
 ## Scientific scope
+
+The ordinary velocity Radon transform is not sufficient for every velocity-dependent interaction. Transverse transforms or other moments can be needed. The [2026 scientific audit](scientific-audit.md) relates this scope to recent methods and uncertainty studies.
 
 The synthetic mixture has no escape-speed truncation. Its stream fraction, means, dispersions, and observer velocity are illustrative and stored in the report. It is not a fitted Galactic model, a claim of a detected stream, or a reproduction of an institutional analysis.
 
