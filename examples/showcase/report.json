@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "package_version": "0.1.0",
+  "data": {
+    "schema_version": 1,
+    "velocity_unit": "km/s",
+    "frame": "lab",
+    "axes": "galactic-cartesian",
+    "kind": "synthetic",
+    "source": "Seeded untruncated Gaussian mixture; illustrative parameters, not observations",
+    "seed": 2026,
+    "samples": 16000,
+    "fractions": [
+      0.85,
+      0.15
+    ],
+    "means_lab_km_s": [
+      [
+        -11.0,
+        -232.0,
+        -7.0
+      ],
+      [
+        189.0,
+        -152.0,
+        -257.0
+      ]
+    ],
+    "sigma_km_s": [
+      150.0,
+      30.0
+    ],
+    "lab_velocity_km_s": [
+      11.0,
+      232.0,
+      7.0
+    ],
+    "velocity_sha256": "bab96e720d17708c3b619a2edaa0ad679869848ad9b86dfa4131730e9e44b8db"
+  },
+  "runtime": {
+    "python": "3.12.14",
+    "numpy": "2.5.3",
+    "matplotlib": "3.11.2"
+  },
+  "source_sha256": {
+    "__init__.py": "22b381e59647ea58c2942b1bdab3f57568f41700a96284d1a0ff5cba4469fb29",
+    "__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "cli.py": "67cf9b8ff5ee204e1ce1935a77eefbc425f11a34e6cb2e4156ce7e174c36a2b0",
+    "core.py": "97dc9a818df7ef9ea68c3cf4338ef642c9fcf8470e6139539adaeb38029b7c2f",
+    "data.py": "525ce8da48c24350efc606efc15adf7c1ef129f087791a622618013ca23dbe96",
+    "pipeline.py": "4068fcd7714fc36ee437417a550ebcef42e363f37dcd949b48418073c0a43116",
+    "plotting.py": "8468facf66ae67192a21924c1b587b6f48e0fd4a8f3cd118b308d030ae84e244"
+  },
+  "parameters": {
+    "dm_mass_gev": 100.0,
+    "nucleus_mass_gev": 26.16,
+    "energies_kev": [
+      5.0,
+      20.0,
+      40.0
+    ],
+    "vmin_km_s": [
+      116.92126831377857,
+      233.84253662755714,
+      330.70328675841847
+    ],
+    "kernel_bandwidth_km_s": 25.0,
+    "samples": 16000,
+    "nlon": 144,
+    "nlat": 72,
+    "weighting": "equal"
+  },
+  "numerically_zero_map_energies_kev": [],
+  "conventions": {
+    "quantity": "Gaussian-regularized velocity Radon transform, not an event rate",
+    "unit": "(km/s)^-1",
+    "frame": "lab",
+    "axes": "Galactic Cartesian",
+    "direction": "nuclear recoil momentum; longitude increases to the left",
+    "grid": "equal solid angle in longitude and sin(latitude); midpoint samples"
+  },
+  "validation": {
+    "sky_rms_error_over_analytical_peak": [
+      0.008576060725001286,
+      0.005117480030623011,
+      0.007367647352965942
+    ],
+    "sky_max_error_over_analytical_peak": [
+      0.035681044591934136,
+      0.024418971425980106,
+      0.032560860794177277
+    ],
+    "comparison": "Same kernel applied to analytical model; errors include sampling noise",
+    "signed_projection_integral": 1.0,
+    "projection_integration_range_km_s": [
+      -1200.0,
+      1200.0
+    ],
+    "histogram_rms_error_over_particle_peak": [
+      0.07411202348359652,
+      0.02061811815341526,
+      0.004134603171572299,
+      0.0014804372673829407
+    ],
+    "histogram_bins_per_axis": [
+      8,
+      16,
+      32,
+      64
+    ]
+  },
+  "outputs_sha256": {
+    "sky_maps.npz": "8762f898017ac1ea1a32650a7268947fe59ce0570f8d855293f3a07f85e3f517",
+    "sky_maps.pdf": "e4012d10fc2f524c65304c829c7e82b7543fb90dc77668f0cca99dccd1930d10",
+    "sky_maps.png": "8a4d96372a4eda7895b324910d33be01ac9c9c2624780099daccfcd89c7ada03",
+    "sky_maps.svg": "f12db0a08caf7b8a239e49bde45e3925f1b059ce198f17ed3cc9f02ffdcbc480",
+    "validation.csv": "14bbdfcbc87855f33113eac96a868fa80b0c1a99ffb1230034e9175b30059a8d",
+    "validation.npz": "4db568db498147ab72c89ba4f9e318d3fa425d0bd9a30de5b88b2ab2486b45e9",
+    "validation.pdf": "b45be0b00ef2e4d2adb57ece71b4a5ea26cb8f57e388a3e81c06390bebdaa5f0",
+    "validation.png": "ac6cd0ee46b2e9c194405a8be418bf6e389606005d93eb5ee8cd12c942fbf5f4",
+    "validation.svg": "2843a4bf1f193b03a5e8d6fd631238cae092f0a925893b42dd685b0cf9ea5787"
+  }
+}

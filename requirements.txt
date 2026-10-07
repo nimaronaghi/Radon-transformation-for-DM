@@ -1,4 +1,2 @@
-numpy
-matplotlib
-scipy
-math
+# Install the package and its declared runtime dependencies.
+-e .

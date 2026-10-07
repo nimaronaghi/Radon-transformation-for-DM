@@ -1,11 +1,9 @@
-# Contributing Guidelines
+# Contributing
 
-We welcome contributions to the project! Please follow these steps:
+Create a branch, install `python -m pip install -e ".[dev]"`, and run `python -m pytest` before submitting a pull request. CI runs on Linux and Windows. Use `dm-radon demo --samples 500 --nlon 24 --nlat 12 --output results/smoke` for a quick end-to-end check.
 
-1. Fork the repository.
-2. Create a branch for your feature or bugfix (`git checkout -b feature-name`).
-3. Commit your changes (`git commit -m "Description of changes"`).
-4. Push your branch (`git push origin feature-name`).
-5. Open a pull request with a detailed description of the changes.
+For numerical changes, explain units, frame conventions, and the relevant physical invariant or independent analytical comparison. Keep smoothing bias, histogram discretization, and particle sampling noise separate. Do not describe a Radon transform as a fully normalized detector event rate.
 
-Thank you for your contributions!
+For figure changes, regenerate the showcase, inspect PDF and PNG exports, and update the captions and report together. Preserve common scales across comparable panels. Report example-specific accuracy honestly.
+
+Never include restricted institutional particle data or its derived scientific results without permission from the data owner. Public examples and test fixtures must be synthetic or explicitly redistributable. Keep local data under the ignored `data/` directory and generated research outputs under `results/`.

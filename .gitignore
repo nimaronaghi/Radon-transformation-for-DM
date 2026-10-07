@@ -7,3 +7,12 @@ __pycache__/
 # Environment
 .env
 venv/
+.venv/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+results/
+data/
+tmp/
+pytest-of-*/
