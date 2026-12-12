@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "dm-radon: directional dark-matter signals from velocity-space Radon transforms"
+authors:
+  - family-names: Ronaghi
+    given-names: Nima
+version: 0.2.0
+date-released: 2026-12-12
+license: MIT
+repository-code: "https://github.com/nimaronaghi/Radon-transformation-for-DM"
+keywords:
+  - dark matter
+  - directional detection
+  - Radon transform
+  - Large Magellanic Cloud
+  - astroparticle physics
+abstract: >-
+  A tested Python toolkit that turns a local dark-matter velocity distribution,
+  analytic or from simulation particles, into directional nuclear-recoil rates
+  for real detector targets, and quantifies what a directional experiment can
+  establish: events needed to reject isotropy, the role of head-tail recognition
+  and angular resolution, and the information carried by Earth's motion.
+references:
+  - type: article
+    authors:
+      - family-names: Gondolo
+        given-names: Paolo
+    title: "Recoil momentum spectrum in directional dark matter detectors"
+    journal: "Physical Review D"
+    volume: 66
+    year: 2002
+    doi: 10.1103/PhysRevD.66.103513
+  - type: article
+    authors:
+      - family-names: Reynoso-Cordova
+        given-names: Javier
+      - family-names: Bozorgnia
+        given-names: Nassim
+      - family-names: Piro
+        given-names: Marie-Cécile
+    title: "Directional dark matter signatures of the Large Magellanic Cloud"
+    year: 2026
+    url: "https://arxiv.org/abs/2606.12535"

@@ -4,16 +4,32 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "dm-radon"
-version = "0.1.0"
-description = "Validated three-dimensional velocity Radon transforms and directional dark-matter sky maps"
+version = "0.2.0"
+description = "Directional dark-matter detection: velocity-space Radon transforms, recoil rates, lab kinematics and isotropy tests"
 readme = "README.md"
 requires-python = ">=3.11"
 license = {text = "MIT"}
 authors = [{name = "Nima Ronaghi"}]
+keywords = ["dark matter", "directional detection", "Radon transform", "astroparticle physics",
+            "direct detection", "Large Magellanic Cloud"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Astronomy",
+    "Topic :: Scientific/Engineering :: Physics",
+]
 dependencies = ["numpy>=2,<3", "matplotlib>=3.8.4,<4"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8,<10"]
+dev = ["pytest>=8,<10", "ruff>=0.6"]
+validation = ["astropy>=6"]
 notebook = ["jupyterlab>=4,<5"]
 
 [project.scripts]
@@ -21,6 +37,8 @@ dm-radon = "dm_radon.cli:main"
 
 [project.urls]
 Repository = "https://github.com/nimaronaghi/Radon-transformation-for-DM"
+Documentation = "https://github.com/nimaronaghi/Radon-transformation-for-DM/tree/main/docs"
+Changelog = "https://github.com/nimaronaghi/Radon-transformation-for-DM/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -28,3 +46,12 @@ where = ["src"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[tool.ruff]
+line-length = 110
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "B", "UP", "NPY"]
+ignore = ["E741"]

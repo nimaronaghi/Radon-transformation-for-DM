@@ -9,32 +9,11 @@ import matplotlib
 import numpy as np
 
 from . import __version__
-from .core import directions_from_lb, histogram_radon, minimum_speed, particle_radon
+from .kinematics import minimum_speed
+from .radon import histogram_radon, particle_radon
+from .sky import sky_grid
 from .data import mixture_radon
 from .plotting import plot_maps, plot_validation
-
-
-def sky_grid(nlon=144, nlat=72):
-    """Equal-solid-angle rectangular cells; longitude increases left on the map.
-
-    Uniform sin(latitude), rather than latitude, gives equal cell solid angles.
-    Evaluate at each cell's longitude and sin(latitude) midpoint.
-    """
-    for name, value in (("nlon", nlon), ("nlat", nlat)):
-        if isinstance(value, bool) or not isinstance(value, (int, np.integer)) or value < 4:
-            raise ValueError(f"{name} must be an integer >= 4")
-    lon_edges = np.linspace(np.pi, -np.pi, nlon + 1)
-    sin_edges = np.linspace(-1, 1, nlat + 1)
-    lat_edges = np.arcsin(sin_edges)
-    lon = (lon_edges[:-1] + lon_edges[1:]) / 2
-    lat = np.arcsin((sin_edges[:-1] + sin_edges[1:]) / 2)
-    longitude, latitude = np.meshgrid(lon, lat)
-    return {
-        "longitude_edges_rad": lon_edges, "latitude_edges_rad": lat_edges,
-        "longitude_rad": longitude, "latitude_rad": latitude,
-        "solid_angle_sr": np.full((nlat, nlon), 4 * np.pi / (nlon * nlat)),
-        "directions": directions_from_lb(longitude, latitude).reshape(-1, 3),
-    }
 
 
 def _source_hashes():

@@ -16,7 +16,7 @@ from math import erf
 import numpy as np
 import pytest
 
-from dm_radon.core import gaussian_radon, histogram_radon, particle_radon
+from dm_radon.radon import gaussian_radon, histogram_radon, particle_radon
 
 
 def _sphere_quadrature():

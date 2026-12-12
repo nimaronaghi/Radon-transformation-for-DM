@@ -1,137 +1,82 @@
-"""Three-dimensional velocity Radon transforms in the laboratory frame.
+"""Three-dimensional velocity Radon transforms.
 
-Velocities, signed plane offsets, and Gaussian bandwidths are in km/s.
-Every transform returns a density in (km/s)**-1, indexed by offset first
-and direction second. A direction must be a unit vector in the same frame
-as the velocities. These are normalized velocity projections, not complete
-detector event rates.
+For a normalized velocity distribution f(v), the Radon transform
 
-The conventions follow Gondolo (2002), Eqs. 18, 19, 22, 23, and 34:
-https://arxiv.org/abs/hep-ph/0209110.
+    f_hat(w, q) = integral f(v) delta(v . q - w) d^3v
+
+integrates f over the plane with unit normal q and signed offset w. For
+elastic scattering in the laboratory frame, w = v_min and q is the nuclear
+recoil direction (Gondolo 2002, Eqs. 18, 19, 22, 23 and 34:
+https://arxiv.org/abs/hep-ph/0209110).
+
+Velocities, signed offsets and Gaussian bandwidths are in km/s. Every
+transform returns a density in (km/s)^-1 indexed by offset first and direction
+second. Directions must be unit vectors in the same frame as the velocities.
+These are normalized velocity projections, not detector event rates; see
+:mod:`dm_radon.rates` for those.
 """
 
+from math import erf
 from numbers import Integral
 
 import numpy as np
 
+from ._validation import (
+    bandwidth as _bandwidth,
+    finite_array as _finite_array,
+    positive_integer as _positive_integer,
+    positive_scalar,
+    query as _query,
+    sample as _sample,
+    vector3,
+)
 
-SPEED_OF_LIGHT_KM_S = 299792.458
 _SQRT_TWO_PI = np.sqrt(2.0 * np.pi)
 
 
-def _finite_array(value, name):
-    """Convert real numeric input without silently discarding complex parts."""
-    try:
-        raw = np.asarray(value)
-        if raw.dtype.kind not in "iuf":
-            raise ValueError(f"{name} must contain real numbers")
-        array = np.asarray(raw, dtype=float)
-    except (TypeError, OverflowError, ValueError) as exc:
-        raise ValueError(f"{name} must contain real numbers") from exc
-    if not np.all(np.isfinite(array)):
-        raise ValueError(f"{name} must contain only finite values")
-    return array
+def maxwellian_normalization(dispersion, escape_speed):
+    """Fraction of an isotropic 3D Gaussian inside |v| < escape_speed.
 
-
-def _bandwidth(value, *, allow_zero=False):
-    array = _finite_array(value, "bandwidth")
-    if array.ndim != 0 or array < 0 or (not allow_zero and array == 0):
-        qualifier = "nonnegative" if allow_zero else "positive"
-        raise ValueError(f"bandwidth must be a finite {qualifier} scalar")
-    return float(array)
-
-
-def _positive_integer(value, name):
-    if isinstance(value, (bool, np.bool_)) or not isinstance(value, Integral) or value <= 0:
-        raise ValueError(f"{name} must be a positive integer")
-    return int(value)
-
-
-def _query(offsets, directions):
-    offsets = _finite_array(offsets, "offsets")
-    if offsets.ndim > 1 or offsets.size == 0:
-        raise ValueError("offsets must be a scalar or nonempty one-dimensional array")
-    offsets = offsets.reshape(-1)
-    directions = _finite_array(directions, "directions")
-    if directions.shape == (3,):
-        directions = directions.reshape(1, 3)
-    if directions.ndim != 2 or directions.shape[1] != 3 or directions.shape[0] == 0:
-        raise ValueError("directions must have shape (3,) or (M, 3), with M > 0")
-    with np.errstate(over="ignore"):
-        norms = np.linalg.norm(directions, axis=1)
-    if not np.allclose(norms, 1.0, rtol=1e-7, atol=1e-10):
-        raise ValueError("directions must be unit vectors")
-    return offsets, directions
-
-
-def _sample(velocities, weights):
-    velocities = _finite_array(velocities, "velocities")
-    if velocities.ndim != 2 or velocities.shape[1] != 3 or velocities.shape[0] == 0:
-        raise ValueError("velocities must have shape (N, 3), with N > 0")
-    if weights is None:
-        masses = np.full(velocities.shape[0], 1.0 / velocities.shape[0])
-    else:
-        masses = _finite_array(weights, "weights")
-        if masses.shape != (velocities.shape[0],):
-            raise ValueError("weights must have shape (N,) matching velocities")
-        if np.any(masses < 0) or not np.any(masses > 0):
-            raise ValueError("weights must be nonnegative with positive total weight")
-        # Rescale first to avoid overflow when summing large, valid weights.
-        masses = masses / np.max(masses)
-        masses = masses / np.sum(masses)
-    return velocities, masses
-
-
-def minimum_speed(energy_kev, dm_mass_gev, nucleus_mass_gev):
-    """Return the elastic-scattering minimum speed in km/s.
-
-    Inputs broadcast according to NumPy rules. Energy is a nonnegative
-    recoil energy in keV; both masses must be positive and are in GeV/c^2.
-    Uses c * sqrt(M * E / (2 * mu**2)), converting keV to GeV.
-    This nonrelativistic expression does not impose an escape-speed cutoff.
+    N_esc = erf(z/sqrt2) - sqrt(2/pi) z exp(-z^2/2) with z = v_esc / sigma,
+    where sigma is the one-dimensional dispersion.
     """
-    energy = _finite_array(energy_kev, "energy_kev")
-    dm_mass = _finite_array(dm_mass_gev, "dm_mass_gev")
-    nucleus_mass = _finite_array(nucleus_mass_gev, "nucleus_mass_gev")
-    if energy.size == 0 or dm_mass.size == 0 or nucleus_mass.size == 0:
-        raise ValueError("energy and mass inputs must not be empty")
-    if np.any(energy < 0):
-        raise ValueError("energy_kev must be nonnegative")
-    if np.any(dm_mass <= 0) or np.any(nucleus_mass <= 0):
-        raise ValueError("masses must be positive")
-    energy, dm_mass, nucleus_mass = np.broadcast_arrays(energy, dm_mass, nucleus_mass)
-    smaller = np.minimum(dm_mass, nucleus_mass)
-    larger = np.maximum(dm_mass, nucleus_mass)
-    reduced_mass = smaller / (1.0 + smaller / larger)
-    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
-        speed = (SPEED_OF_LIGHT_KM_S * np.sqrt(energy * 1e-6 / 2.0)
-                 * np.sqrt(nucleus_mass) / reduced_mass)
-    if not np.all(np.isfinite(speed)):
-        raise ValueError("energy and masses produce a nonfinite minimum speed")
-    return speed
+    sigma = positive_scalar(dispersion, "dispersion")
+    v_esc = positive_scalar(escape_speed, "escape_speed", allow_inf=True)
+    if np.isinf(v_esc):
+        return 1.0
+    z = v_esc / sigma
+    return erf(z / np.sqrt(2.0)) - np.sqrt(2.0 / np.pi) * z * np.exp(-z**2 / 2.0)
 
 
-def directions_from_lb(longitude_rad, latitude_rad):
-    """Convert broadcast longitude/latitude in radians to (..., 3) vectors.
+def maxwellian_radon(offsets, directions, dispersion, escape_speed=np.inf, mean=(0.0, 0.0, 0.0)):
+    """Analytic Radon transform of a truncated isotropic Maxwellian.
 
-    Longitude is periodic; latitude must lie in [-pi/2, pi/2]. The x axis
-    points toward (l, b) = (0, 0), the y axis toward (pi/2, 0), and the z
-    axis toward the north pole. No velocity-frame conversion is performed.
+    The distribution is f(v) ∝ exp(-|v - mean|^2 / (2 sigma^2)) for
+    |v - mean| < escape_speed and zero outside, normalized to one. ``dispersion``
+    is the ONE-dimensional dispersion sigma; for a Standard Halo Model with most
+    probable speed v0, sigma = v0 / sqrt(2) (not the 3D dispersion sqrt(3/2) v0).
+    The transform is
+
+        [exp(-u^2 / (2 sigma^2)) - exp(-v_esc^2 / (2 sigma^2))] / (N_esc sqrt(2 pi) sigma)
+
+    for |u| < v_esc with u = w - q . mean, and zero otherwise.
     """
-    longitude = _finite_array(longitude_rad, "longitude_rad")
-    latitude = _finite_array(latitude_rad, "latitude_rad")
-    if longitude.size == 0 or latitude.size == 0:
-        raise ValueError("longitude and latitude inputs must not be empty")
-    if np.any(np.abs(latitude) > np.pi / 2.0):
-        raise ValueError("latitude_rad must lie in [-pi/2, pi/2]")
-    longitude, latitude = np.broadcast_arrays(longitude, latitude)
-    cos_latitude = np.cos(latitude)
-    return np.stack((cos_latitude * np.cos(longitude),
-                     cos_latitude * np.sin(longitude), np.sin(latitude)), axis=-1)
+    offsets, directions = _query(offsets, directions)
+    sigma = positive_scalar(dispersion, "dispersion")
+    v_esc = positive_scalar(escape_speed, "escape_speed", allow_inf=True)
+    mean = vector3(mean, "mean")
+    norm = maxwellian_normalization(sigma, v_esc)
+    u = offsets[:, None] - (directions @ mean)[None, :]
+    floor = 0.0 if np.isinf(v_esc) else np.exp(-v_esc**2 / (2.0 * sigma**2))
+    with np.errstate(under="ignore"):
+        values = (np.exp(-u**2 / (2.0 * sigma**2)) - floor) / (norm * _SQRT_TWO_PI * sigma)
+    if not np.isinf(v_esc):
+        values = np.where(np.abs(u) < v_esc, values, 0.0)
+    return np.maximum(values, 0.0)
 
 
 def gaussian_radon(offsets, directions, mean, covariance, bandwidth=0.0):
-    """Analytic Radon transform of a normalized 3D Gaussian.
+    """Analytic Radon transform of a normalized, untruncated 3D Gaussian.
 
     ``mean`` has shape (3,) in km/s and ``covariance`` is a symmetric,
     positive-definite (3, 3) matrix in (km/s)^2. Optional nonnegative

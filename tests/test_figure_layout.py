@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image
 import pytest
 
-from dm_radon.pipeline import sky_grid
+from dm_radon.sky import sky_grid
 from dm_radon import plotting
 
 

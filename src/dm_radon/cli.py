@@ -1,4 +1,4 @@
-"""Local command-line entry point; no Drive mount or notebook state required."""
+"""Command line: reproduce the studies, validate the estimators, analyze velocity samples."""
 
 import argparse
 from pathlib import Path
@@ -13,10 +13,18 @@ def main(argv=None):
     # Headless exports for CLI runs; importing the library must preserve the
     # caller's backend so the Jupyter walkthrough can display figures inline.
     matplotlib.use("Agg")
-    parser = argparse.ArgumentParser(description="Validated directional dark-matter Radon maps")
+    parser = argparse.ArgumentParser(
+        prog="dm-radon",
+        description="Directional dark-matter signals from velocity-space Radon transforms")
     sub = parser.add_subparsers(dest="command", required=True)
+    reproduce = sub.add_parser("reproduce", help="regenerate the committed study figures and results")
+    reproduce.add_argument("--output", type=Path, default=Path("results") / "reproduce")
+    reproduce.add_argument("--quick", action="store_true",
+                           help="coarse grids and few pseudo-experiments (smoke test)")
+    helps = {"demo": "validate the particle and histogram estimators on a synthetic halo",
+             "analyze": "Radon sky maps for your own velocity samples (NPZ)"}
     for name in ("demo", "analyze"):
-        command = sub.add_parser(name)
+        command = sub.add_parser(name, help=helps[name])
         command.add_argument("--output", type=Path, default=Path("results") / name)
         command.add_argument("--energies", type=float, nargs="+", default=[5., 20., 40.], metavar="KEV")
         command.add_argument("--dm-mass", type=float, default=100., help="dark-matter mass in GeV/c²")
@@ -34,6 +42,10 @@ def main(argv=None):
             command.add_argument("--lab-velocity", type=float, nargs=3, metavar=("VX", "VY", "VZ"),
                                  help="observer velocity relative to Galactic-rest input, km/s")
     args = parser.parse_args(argv)
+    if args.command == "reproduce":
+        from .reproduce import run
+        run(args.output, quick=args.quick)
+        return 0
     try:
         data = synthetic_data(args.samples, args.seed) if args.command == "demo" else read_velocities(
             args.input, args.lab_velocity

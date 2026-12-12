@@ -9,9 +9,10 @@ import numpy as np
 import pytest
 
 from dm_radon.cli import main
-from dm_radon.core import gaussian_radon, particle_radon
+from dm_radon.radon import gaussian_radon, particle_radon
 from dm_radon.data import VelocityData, read_velocities, synthetic_data
-from dm_radon.pipeline import _validation_products, run_analysis, sky_grid
+from dm_radon.pipeline import _validation_products, run_analysis
+from dm_radon.sky import sky_grid
 
 
 def write_input(path, velocities, frame="lab", weights=None, **extra):
@@ -61,7 +62,7 @@ def test_equivalent_frames_preserve_weights_and_metadata(tmp_path, monkeypatch):
     assert gal_data.metadata["applied_lab_velocity_km_s"] == boost.tolist()
     assert gal_data.metadata["input_sha256"] == hashlib.sha256(gal.read_bytes()).hexdigest()
     outputs = [tmp_path / "gal-map", tmp_path / "lab-map"]
-    for data, output in zip([gal_data, lab_data], outputs):
+    for data, output in zip([gal_data, lab_data], outputs, strict=True):
         report = run_analysis(data, output, energies=[5, 20], nlon=np.int64(12), nlat=np.int64(8))
         assert report["parameters"]["weighting"] == "normalized input weights"
         saved_report = json.loads((output / "report.json").read_text(encoding="utf-8"))

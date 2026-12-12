@@ -1,2 +1,0 @@
-# Install the package and its declared runtime dependencies.
--e .

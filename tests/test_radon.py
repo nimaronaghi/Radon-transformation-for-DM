@@ -3,13 +3,9 @@
 import numpy as np
 import pytest
 
-from dm_radon.core import (
-    directions_from_lb,
-    gaussian_radon,
-    histogram_radon,
-    minimum_speed,
-    particle_radon,
-)
+from dm_radon.kinematics import minimum_speed
+from dm_radon.radon import gaussian_radon, histogram_radon, particle_radon
+from dm_radon.sky import directions_from_lb
 
 
 def test_minimum_speed_numeric_reference_and_energy_scaling():

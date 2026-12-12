@@ -1,11 +1,23 @@
 name: Scientific validation
 on: [push, pull_request]
+
 jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install "ruff==0.17.7"
+      - run: ruff check src tests
+
   test:
     strategy:
+      fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
-        python: ['3.11', '3.12', '3.13']
+        os: [ubuntu-latest, windows-latest, macos-latest]
+        python: ['3.11', '3.12', '3.13', '3.14']
     runs-on: ${{ matrix.os }}
     env:
       MPLBACKEND: Agg
@@ -14,6 +26,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: python -m pip install -e ".[dev]"
-      - run: python -m pytest
-      - run: dm-radon demo --samples 500 --nlon 24 --nlat 12 --output results/ci-demo
+      - run: python -m pip install -e ".[dev,validation]"
+      - name: Physics and software tests (includes the JPL-ephemeris cross-check)
+        run: python -m pytest
+      - name: Estimator demo, end to end
+        run: dm-radon demo --samples 500 --nlon 24 --nlat 12 --output results/ci-demo
+      - name: Study pipeline, end to end at coarse resolution
+        run: dm-radon reproduce --quick --output results/ci-reproduce

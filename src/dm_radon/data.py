@@ -7,7 +7,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .core import gaussian_radon
+from .radon import gaussian_radon
 
 
 @dataclass(frozen=True)

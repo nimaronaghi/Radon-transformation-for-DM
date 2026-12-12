@@ -45,3 +45,21 @@ NPY files with unknown columns are deliberately not guessed. Inspect and documen
 - `report.json`: units, conventions, input provenance, parameters, software versions, package-source hashes and generated-file hashes, plus demo error measures.
 
 Use a separate output directory for each analysis. `--overwrite` replaces named generated files but does not delete unrelated files. An analysis cannot overwrite a directory containing old synthetic `validation.*` products, which would otherwise mislabel unrelated results. Keep restricted data and derived outputs under the ignored `data/` and `results/` directories.
+
+## From Python
+
+The same particles can enter the rate and statistics machinery directly. Wrap
+Galactic-rest-frame velocities in a `ParticleHalo` and pass it wherever a halo model is
+expected:
+
+```python
+import dm_radon as dr
+
+halo = dr.ParticleHalo(velocities_galactic_km_s, weights=None, bandwidth=25.0)
+rate = dr.energy_integrated_rate((0.25, 10.0), dr.sky_grid(96, 48)["directions"], halo=halo,
+                                 target=dr.HE_CF4, dark_matter=dr.DarkMatter(100.0),
+                                 lab_velocity=dr.lab_velocity("2026-06-02T12:00"))
+```
+
+The kernel bandwidth regularizes the estimate; repeat the analysis for several bandwidths and
+sample sizes before interpreting features (see [validation](validation.md)).

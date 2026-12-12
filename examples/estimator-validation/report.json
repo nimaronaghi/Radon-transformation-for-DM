@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "package_version": "0.1.0",
+  "package_version": "0.2.0",
   "data": {
     "schema_version": 1,
     "velocity_unit": "km/s",
@@ -38,18 +38,30 @@
     "velocity_sha256": "bab96e720d17708c3b619a2edaa0ad679869848ad9b86dfa4131730e9e44b8db"
   },
   "runtime": {
-    "python": "3.12.14",
-    "numpy": "2.5.3",
+    "python": "3.14.6",
+    "numpy": "2.5.5",
     "matplotlib": "3.11.2"
   },
   "source_sha256": {
-    "__init__.py": "22b381e59647ea58c2942b1bdab3f57568f41700a96284d1a0ff5cba4469fb29",
+    "__init__.py": "f620a83cc3e035ca6cd8b12d25a1af15ef70fe81fe32c5399b1765ebb860a5eb",
     "__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
-    "cli.py": "67cf9b8ff5ee204e1ce1935a77eefbc425f11a34e6cb2e4156ce7e174c36a2b0",
-    "core.py": "97dc9a818df7ef9ea68c3cf4338ef642c9fcf8470e6139539adaeb38029b7c2f",
-    "data.py": "525ce8da48c24350efc606efc15adf7c1ef129f087791a622618013ca23dbe96",
-    "pipeline.py": "4068fcd7714fc36ee437417a550ebcef42e363f37dcd949b48418073c0a43116",
-    "plotting.py": "8468facf66ae67192a21924c1b587b6f48e0fd4a8f3cd118b308d030ae84e244"
+    "_validation.py": "04393f6e0bbf83a43fd84f5de3dc9e60ab55e73e9cbf77aba2e4e1ca11cac41c",
+    "cli.py": "e36dea52652100e962d6e145754fb0710fe797e4952dfb8003b4912359a872e4",
+    "constants.py": "1036336c9fd02f870391e69933f81d84ab1c90a135abba8ec13ae36a22bea657",
+    "data.py": "987b936142402c734c69410defe6b6bb4983bc3976d547be57ea0c348c13757c",
+    "figures.py": "c8b0ea9f0d61eab1a72716a83d42ba9edc9663e446f474834d5b2af8faffb813",
+    "halo.py": "881e8f0e1b065ab7ae44109cb0d3ec339961c9a8ec0f5cd5db3f21419dc3b83e",
+    "kinematics.py": "26f4a7efb2ab21a527b1ffd2f342e7fb647f5ab8b3465c4952ba5921b7235963",
+    "lab.py": "eba68fc8b2ac80fa38ccd283c9fa577f27e652a63c0ea802afc0a1d35121e5b6",
+    "nuclear.py": "63936fb121e2274f1e4bb0f19f70b00402349b491a99e768dd5ff8cf09239818",
+    "pipeline.py": "f39807e6d40b66821c37af5b3a25fc8b07cbfdc4dd9f38a4ffa23d9d2dcf09c1",
+    "plotting.py": "70f8ffd9b2ad2381669983c19bd4cc21aad251a8bed71c514dd9ae53dd3f6145",
+    "radon.py": "a812e33d846d86d3ae5eea0a9f5b1b3db96c73a5d489dd5516f176ae962d709d",
+    "rates.py": "6e5cd73b9169894fe82364869e1dbc2f72c84d961ef11a6aa77ca06135b8b28b",
+    "reproduce.py": "12a765eac4013fa2323cee833d633fd2e59f69574ed01b28be5302b59661bea7",
+    "sky.py": "2df3af0d9498ec4116b2876addadddafef9bfa550e338e402795fc815fe8f822",
+    "statistics.py": "c66497615b2df5dec624ee6fae21f9a83ce87d93d606fa8be1cf42acd06d3746",
+    "studies.py": "3f1ee4d78b2609dcb7202c2f6829d1a552d553ae02b606c590c30c75b35d7bbc"
   },
   "parameters": {
     "dm_mass_gev": 100.0,
@@ -110,14 +122,14 @@
     ]
   },
   "outputs_sha256": {
-    "sky_maps.npz": "8762f898017ac1ea1a32650a7268947fe59ce0570f8d855293f3a07f85e3f517",
-    "sky_maps.pdf": "e4012d10fc2f524c65304c829c7e82b7543fb90dc77668f0cca99dccd1930d10",
-    "sky_maps.png": "8a4d96372a4eda7895b324910d33be01ac9c9c2624780099daccfcd89c7ada03",
-    "sky_maps.svg": "f12db0a08caf7b8a239e49bde45e3925f1b059ce198f17ed3cc9f02ffdcbc480",
+    "sky_maps.npz": "f81f7c6310302078244758c5dc9ab501401ef5d4ad1583e3db9084d6ec42108c",
+    "sky_maps.pdf": "fadea6da90ed7d9c9830409c4a83a144eb2d971a3c1d04ce18337b2be4b61a71",
+    "sky_maps.png": "144d2cf5a0a0aa60a1a0d604f1777174fd9f6d742607dc02ba8caee75e640088",
+    "sky_maps.svg": "b7162e63debbcec618e0b3f2bfa70e653362446ac196d0be65157e68538b6e4a",
     "validation.csv": "14bbdfcbc87855f33113eac96a868fa80b0c1a99ffb1230034e9175b30059a8d",
-    "validation.npz": "4db568db498147ab72c89ba4f9e318d3fa425d0bd9a30de5b88b2ab2486b45e9",
-    "validation.pdf": "b45be0b00ef2e4d2adb57ece71b4a5ea26cb8f57e388a3e81c06390bebdaa5f0",
-    "validation.png": "ac6cd0ee46b2e9c194405a8be418bf6e389606005d93eb5ee8cd12c942fbf5f4",
-    "validation.svg": "2843a4bf1f193b03a5e8d6fd631238cae092f0a925893b42dd685b0cf9ea5787"
+    "validation.npz": "161072a045dc669bf7f33acb4bb2ffdf1e621f27e14d59ac25d9d1c83b13b3ee",
+    "validation.pdf": "f9145c48da594e777d33acfe1be02ffc10bd09888242eca637d9d647961eede2",
+    "validation.png": "d8fb99ad25c57f79a2047879c1dfcf2f6a4d069cb9af81ff5b44aa5d77e9a76b",
+    "validation.svg": "29e3ad35c4b7914800a9dc2ec252d13778aea4114abe092153354fb541d72bc2"
   }
 }

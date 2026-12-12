@@ -1,98 +1,191 @@
-# Directional dark-matter sky maps
+# dm-radon
+
+**Directional dark-matter detection, from the velocity distribution to the discovery threshold.**
 
 [![Scientific validation](https://github.com/nimaronaghi/Radon-transformation-for-DM/actions/workflows/tests.yml/badge.svg)](https://github.com/nimaronaghi/Radon-transformation-for-DM/actions/workflows/tests.yml)
+![Python 3.11–3.14](https://img.shields.io/badge/python-3.11%E2%80%933.14-blue)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-How does a feature in a three-dimensional dark-matter velocity distribution appear in nuclear recoil directions? This project evaluates the velocity-space **Radon transform**, maps its energy dependence on the sky, and checks numerical estimates against analytical solutions.
+`dm-radon` is a tested Python package for directional direct-detection phenomenology. It turns
+a local dark-matter velocity distribution (an analytic halo model or simulation particles)
+into nuclear-recoil sky maps for real detector targets, sites and dates. It then asks what a
+directional experiment can establish: how many events it needs to reject isotropy, what
+head–tail recognition and angular resolution are worth, and what Earth's motion adds. The
+core is the velocity-space Radon transform (Gondolo 2002), validated against analytic results,
+exact identities and the JPL ephemeris.
 
-The public demonstration uses a seeded, synthetic Gaussian halo + stream mixture. It is a numerical methods example, not an observational result or a detector sensitivity forecast. The original University of Alberta project data remain subject to institutional restrictions and are not distributed here.
+![Directional recoil maps](figures/lmc_flow_maps.png)
 
-![Synthetic directional recoil maps and analytical residuals](examples/showcase/sky_maps.png)
+*Recoil sky of a 100 GeV dark-matter particle in a CYGNO-like He:CF₄ detector at Gran Sasso on
+2 June 2026: the Standard Halo Model (left), the same halo with the counter-rotating flow
+induced by the Large Magellanic Cloud (centre), and their ratio (right). Rows: 1 keV, 5 keV and
+0.25–10 keV.*
 
-**Figure 1.** Left: Gaussian-regularized Radon estimates from 16,000 synthetic velocities at recoil energies of 5, 20, and 40 keV. Right: residuals from the analytical mixture with the same smoothing, divided by its peak at each energy. The left panels share an absolute scale; the right panels share a symmetric scale. Galactic recoil longitude increases to the left. The stream produces a ring that narrows with increasing recoil energy. See [figure captions and parameters](docs/figures.md).
+## Highlights: the Large Magellanic Cloud's imprint on directional signals
 
-## Run locally
+Reynoso-Cordova, Bozorgnia & Piro (2026) found in an Auriga Milky Way–LMC simulation that the
+LMC makes local dark matter counter-rotate, with an azimuthal velocity distribution peaking at
+u_φ ≈ +75 km/s. Isolating that flow in a 100 GeV, He:CF₄, 0.25–10 keV benchmark:
 
-Python 3.11 or later; NumPy and Matplotlib are the runtime dependencies. No Colab, Drive mount, SciPy, or external data is needed for the demo.
+- **The flow lowers the cost of discovery.** Rejecting isotropy at 3σ takes 18 instead of 26
+  events with full head–tail recognition, and 115 instead of 371 without it. The LMC helps most
+  where detectors are weakest.
+- **The effective wind speed sets the cost.** Between wind speeds of 100 and 450 km/s the
+  requirement falls tenfold for signed recoils and 600-fold for sense-blind (axial) recoils.
+- **Axial detectors have a mass blind spot.** Near m_χ ≈ 23 GeV the recoil ring sits where the
+  quadrupole anisotropy vanishes, and about 15,000 events are needed instead of a few hundred.
+- **A year of data costs 11–35% more events** than the most favourable date (2 June), which is
+  what single-epoch forecasts assume.
+- **Earth's motion cannot replace head–tail recognition.** Telling which way the wind blows takes
+  7 signed events, about 1,400–1,900 axial events with event times, and is impossible for axial
+  data without them: a halo and its mirror image give the same axis distribution over a year.
+
+**[Results](docs/results.md)** · **[Research notes](docs/research-notes.md)** ·
+**[Physics and conventions](docs/physics.md)** · **[Validation](docs/validation.md)** ·
+**[Tutorial](examples/tutorial.ipynb)**
+
+<p align="center"><img src="figures/readout_requirements.png" width="820" alt="Readout requirements"></p>
+
+## The physics in five equations
+
+**1. Directional event rate.** For spin-independent scattering on a target with nuclear mass
+fractions $C_i$ (Gondolo 2002), every directional signal is the velocity Radon transform
+$\hat f$ weighted by nuclear physics:
+
+$$
+\frac{\mathrm{d}^2R}{\mathrm{d}E_R\,\mathrm{d}\Omega_{\hat{\mathbf q}}}
+=\frac{\rho_\chi\,\sigma_p}{4\pi\,m_\chi\,\mu_{\chi p}^2}\sum_i C_i\,A_i^2\,F_i^2(E_R)\;
+\hat f\big(v_{\min,i}(E_R),\,\hat{\mathbf q}\big).
+$$
+
+**2. The Radon transform** integrates the local velocity distribution over the plane of
+velocities that can produce a recoil along $\hat{\mathbf q}$. Moving to the laboratory only
+shifts the plane:
+
+$$
+\hat f(w,\hat{\mathbf q})=\int\mathrm{d}^3v\;\delta\big(\mathbf v\cdot\hat{\mathbf q}-w\big)\,f(\mathbf v),
+\qquad
+\hat f_{\mathrm{lab}}(w,\hat{\mathbf q})=\hat f_{\mathrm{gal}}\big(w+\hat{\mathbf q}\cdot\mathbf V_{\mathrm{lab}},\,\hat{\mathbf q}\big).
+$$
+
+**3. Elastic kinematics** fixes the plane offset, the minimum speed for a recoil energy
+$E_R$ on a nucleus of mass $m_N$:
+
+$$
+v_{\min}=c\,\sqrt{\frac{m_N\,E_R}{2\,\mu_{\chi N}^2}},\qquad \mu_{\chi N}=\frac{m_\chi m_N}{m_\chi+m_N}.
+$$
+
+**4. The Standard Halo Model** (a Maxwellian of one-dimensional dispersion
+$\sigma=v_0/\sqrt2$, truncated at $v_{\mathrm{esc}}$, optionally moving with a bulk flow
+$\mathbf u_{\mathrm b}$) has an analytic transform. Integrated over the sky it returns the
+familiar halo integral $\eta$:
+
+$$
+\hat f(v_{\min},\hat{\mathbf q})=\frac{e^{-u^2/2\sigma^2}-e^{-v_{\mathrm{esc}}^2/2\sigma^2}}{N_{\mathrm{esc}}\sqrt{2\pi}\,\sigma},
+\quad u=v_{\min}+\hat{\mathbf q}\cdot(\mathbf V_{\mathrm{lab}}-\mathbf u_{\mathrm b}),
+\qquad
+\oint\mathrm{d}\Omega\;\hat f(v_{\min},\hat{\mathbf q})=2\pi\,\eta(v_{\min}).
+$$
+
+**5. Rejecting isotropy.** Recoil directions $\hat{\mathbf q}_k$ are tested against the
+isotropic distribution with a mixture likelihood ratio (Reynoso-Cordova, Bozorgnia & Piro
+2026). A detector with head–tail efficiency $\epsilon_{\mathrm{HT}}$ records
+$p_{\mathrm{obs}}(\hat{\mathbf q})=\epsilon_{\mathrm{HT}}\,p(\hat{\mathbf q})+(1-\epsilon_{\mathrm{HT}})\,p(-\hat{\mathbf q})$:
+
+$$
+\mathrm{TS}=2\max_{0\le\mu\le1}\sum_{k=1}^{N}\ln\Big[1-\mu+\mu\,\frac{p_{\mathrm{obs}}(\hat{\mathbf q}_k)}{p_{\mathrm{iso}}}\Big],
+\qquad
+Z=\sqrt{\mathrm{median}\,\mathrm{TS}},
+\qquad
+N_{3\sigma}\simeq\frac{9}{2\,D_{\mathrm{KL}}\big(p_{\mathrm{obs}}\,\|\,p_{\mathrm{iso}}\big)}.
+$$
+
+Conventions, units and derivations: [docs/physics.md](docs/physics.md).
+
+## What is inside
+
+| Module | Capability |
+| --- | --- |
+| `radon` | Velocity Radon transforms: analytic truncated Maxwellian and Gaussian, kernel estimator for particles, histogram estimator |
+| `halo` | Standard Halo Model with bulk flows, anisotropic Gaussians, simulation particles, mixtures; closed-form halo integral η(v_min) |
+| `lab` | Laboratory velocity in Galactic coordinates: solar motion, Earth's orbit (within 0.02 km/s of the JPL ephemeris), Earth's rotation |
+| `nuclear`, `rates` | Helm form factors, gas mixtures from molar ratios, absolute directional and non-directional spin-independent rates |
+| `sky` | Equal-area sky grids; head–tail efficiency and angular resolution, balanced to preserve isotropy exactly |
+| `statistics` | Monte Carlo likelihood-ratio isotropy test with exact maximization; Asimov approximation for scans |
+| `studies`, `figures` | The reproducible case study behind every committed figure (`dm-radon reproduce`) |
+
+## Quick start
 
 ```bash
 git clone https://github.com/nimaronaghi/Radon-transformation-for-DM.git
 cd Radon-transformation-for-DM
-python -m venv .venv
-```
-
-Activate with `.venv\Scripts\Activate.ps1` in PowerShell, or `source .venv/bin/activate` on macOS/Linux. Then:
-
-```bash
 python -m pip install -e ".[dev]"
 python -m pytest
-dm-radon demo --output results/demo
 ```
 
-Windows also supports running `.venv\Scripts\python.exe -m dm_radon demo --output results/demo` without activation. For the optional walkthrough, install `".[notebook]"`, launch Jupyter Lab, and open [rt.ipynb](rt.ipynb).
+```python
+import dm_radon as dr
 
-The command writes sky maps and numerical validation figures in **PDF, SVG, and 300 dpi PNG**, coordinate-bearing NPZ arrays, a histogram convergence CSV, and a JSON report with parameters, versions, source hashes, and output hashes. Existing nonempty output directories require `--overwrite`. Keep analysis and demo outputs in separate folders.
+v_lab = dr.lab_velocity("2026-06-02T12:00", location=dr.LNGS)
+shm = dr.MaxwellianHalo.standard(v0=220, escape_speed=544)
+flow = dr.MaxwellianHalo.standard(v0=220, escape_speed=544, bulk_velocity=(0, -75, 0))
+grid = dr.sky_grid(96, 48)
 
-Reproduce the committed showcase:
+for name, halo in (("SHM", shm), ("flow", flow)):
+    rate = dr.energy_integrated_rate((0.25, 10), grid["directions"], halo=halo,
+                                     target=dr.HE_CF4, dark_matter=dr.DarkMatter(100.0),
+                                     lab_velocity=v_lab)
+    p = dr.sky_probabilities(rate, grid["solid_angle_sr"])
+    signed = dr.events_to_reject_isotropy(p, significance=3)
+    axial = dr.events_to_reject_isotropy(dr.Readout(0.5).apply(p, grid), significance=3)
+    print(name, signed, axial)    # SHM 26 375 / flow 18 114
+```
+
+From the command line:
 
 ```bash
-dm-radon demo --seed 2026 --samples 16000 --nlon 144 --nlat 72 --output examples/showcase --overwrite
+dm-radon reproduce --output figures        # every committed figure and results.json (~10 min)
+dm-radon analyze data/velocities.npz --lab-velocity 11.1 232.24 7.25 --output results/run
+dm-radon demo --output results/demo        # validate the particle estimators
 ```
 
-The [recorded report](examples/showcase/report.json) identifies the environment used. Numerical outputs should agree within floating-point tolerance across compatible environments; figure bytes can differ with fonts, library versions, and PDF timestamps.
-
-## Physics and numerical scope
-
-The code computes
-
-$$\widehat f(w,\widehat{\mathbf q})=\int f(\mathbf v)\,\delta(\mathbf v\cdot\widehat{\mathbf q}-w)\,d^3\mathbf v,$$
-
-with laboratory velocities in km/s, a unit **nuclear recoil** direction, and output in $(\mathrm{km\,s^{-1}})^{-1}$. Elastic recoil energy sets the plane offset through
-
-$$v_{\min}=c\sqrt{\frac{m_N E_R\,10^{-6}}{2\mu^2}},\qquad \mu=\frac{m_\chi m_N}{m_\chi+m_N},$$
-
-when energy is in keV and masses in GeV/$c^2$. The conventions follow [Gondolo (2002), Eqs. 18, 19, 23, and 34](https://arxiv.org/abs/hep-ph/0209110).
-
-- **Particle estimator:** normalized weighted Gaussian kernels, with independent particle and direction chunks to bound temporary memory.
-- **Histogram estimator:** probability masses at actual cell centers; a documented midpoint approximation tested as bins are refined.
-- **Analytical reference:** anisotropic Gaussian projections, including the same kernel width when comparing against particles.
-- **Coordinate contract:** explicit units, Galactic Cartesian axes, and observer velocity when converting from the Galactic rest frame. Already-lab-frame input cannot be boosted twice.
-
-These are velocity projections. Cross sections, local density, nuclear form factors, detector response, annual modulation, and recoil backgrounds are not implemented. A kernel width is numerical regularization, not experimental angular resolution. The demo Gaussians are untruncated and use illustrative parameters, not a fitted Standard Halo Model. [Methods and limitations](docs/methods.md) explain the assumptions.
+`analyze` reads simulation velocities through an explicit [input contract](docs/data-format.md)
+that requires units, axes and frame. The [tutorial](examples/tutorial.ipynb) walks through the API.
 
 ## Validation
 
-The [scientific audit dated 7 October 2026](docs/scientific-audit.md) checks additional physical identities, connects the implementation to recent literature, and states the conditions required for real-data interpretation.
+247 tests check physics rather than previous output. They cover analytic limits, exact
+identities of directional data, published reference values (minimum speeds and the rate
+normalization of Reynoso-Cordova et al. 2026), the JPL ephemeris through astropy, and figure
+layout. CI runs them on Linux, Windows and macOS for Python 3.11–3.14. Monte Carlo event counts
+agree with their Asimov approximations to within 8%, typically 1–3%. Details:
+[docs/validation.md](docs/validation.md).
 
-![Projection and histogram refinement checks](examples/showcase/validation.png)
+## Repository layout
 
-The tests check physical identities and independent reference cases: elastic kinematics, normalization over signed offsets, inverse-speed units, boost sign, rotation invariance, weighted particles, nonuniform histogram volumes, refinement, and saved-map coordinate ordering. Integration tests cover the input schema, provenance, figure exports, and failure cases. CI is configured for Linux and Windows on Python 3.11-3.13.
-
-For the committed synthetic example, the map RMS discrepancy is about **0.5-0.9% of the analytical peak**, including sampling noise. This is not a pointwise relative-error bound. Increasing histogram resolution from 8 to 64 bins per axis reduces its RMS difference from the particle estimator from about 7.4% to 0.15% of the particle peak. These measurements describe this fixed example, not universal error guarantees.
-
-## Analyze your own velocities
-
-Use a local NPZ containing `velocities` with shape `(N, 3)`, optional nonnegative `weights`, and scalar JSON `metadata`. See the complete [input contract](docs/data-format.md); units and frames are required, never inferred from a filename.
-
-```bash
-dm-radon analyze data/velocities.npz --output results/my-analysis
-# For metadata declaring Galactic-rest velocities:
-dm-radon analyze data/galactic.npz --lab-velocity 11 232 7 --output results/my-analysis
+```
+src/dm_radon/      package: radon, halo, lab, nuclear, rates, sky, statistics, studies, figures, CLI
+tests/             physics, identity, statistics, pipeline and figure-layout tests
+figures/           committed study figures (PDF, PNG) and results.json
+docs/              results, research notes, physics conventions, validation, data format
+examples/          executed tutorial notebook; estimator-validation outputs with provenance
 ```
 
-The second command's observer velocity is an example. Supply the vector appropriate to your data and epoch. `data/` and `results/` are ignored by Git; the checked-in showcase is synthetic only.
+## Scope
 
-## Repository guide
+This is phenomenology software. Event counts are median signal-only expectations for stated
+benchmarks, not detector sensitivity forecasts: energy resolution, efficiencies, thresholds and
+backgrounds are not modelled. The counter-rotating flow is a controlled model of one feature of
+a simulated Milky Way–LMC halo, not a prediction for the Milky Way. Restricted simulation data
+are not distributed; the [input contract](docs/data-format.md) supports analysing them locally.
 
-| Location | Purpose |
-| --- | --- |
-| `src/dm_radon/core.py` | Kinematics, directions, analytical and numerical transforms |
-| `src/dm_radon/data.py` | Input validation, frame conversion, seeded synthetic model |
-| `src/dm_radon/pipeline.py` | Sky coordinates, products, numerical diagnostics, provenance |
-| `src/dm_radon/plotting.py` | Paper-style sky maps and validation figures |
-| `tests/` | Physics and end-to-end regression tests |
-| `rt.ipynb` | Short local walkthrough using the tested package |
-| `docs/` | Methods, input schema, figure captions, and original-notebook audit |
+## Citation and background
 
-The figure layout takes inspiration from [O'Hare & Green (2014), Fig. 1](https://arxiv.org/abs/1410.2749). Our panels use different, explicitly synthetic parameters and fixed energies; they do not reproduce that paper's energy-integrated predictions.
+If you use this software, please cite it via [CITATION.cff](CITATION.cff), together with
+Gondolo (2002) for the Radon-transform formalism and Reynoso-Cordova, Bozorgnia & Piro (2026)
+for the Milky Way–LMC directional benchmark.
 
-Contributions: [CONTRIBUTING.md](CONTRIBUTING.md). License: [MIT](LICENSE).
+The project began as part of research at the University of Alberta on how the Large Magellanic
+Cloud affects dark-matter direct detection
+([Smith-Orlik, Ronaghi, Bozorgnia et al. 2023](https://arxiv.org/abs/2302.04281)).
+Developed and maintained by Nima Ronaghi. Released under the [MIT License](LICENSE).
