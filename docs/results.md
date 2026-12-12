@@ -39,10 +39,10 @@ distribution.
 
 ![Directional recoil maps](../figures/lmc_flow_maps.png)
 
-**Figure 1.** Directional recoil rate $\mathrm{d}^2R/\mathrm{d}E_R\,\mathrm{d}\Omega$ in Galactic
+**Figure 1.** Directional recoil rate $`\mathrm{d}^2R/\mathrm{d}E_R\,\mathrm{d}\Omega`$ in Galactic
 coordinates (Mollweide projection, $l=0^\circ$ at the centre and increasing to the left,
 graticule every $30^\circ$) for the SHM (left), the SHM with a counter-rotating bulk flow
-$u_\phi = 75\ \mathrm{km\,s^{-1}}$ (centre) and their ratio (right), for $m_\chi = 100$ GeV on
+$`u_\phi = 75\ \mathrm{km\,s^{-1}}`$ (centre) and their ratio (right), for $m_\chi = 100$ GeV on
 He:CF$_4$ at LNGS on 2 June 2026. Rows: $E_R = 1$ keV, $E_R = 5$ keV and the rate integrated
 over $0.25$–$10$ keV. Each row is normalized to its SHM maximum. The cross marks
 $-\hat{\mathbf V}_{\mathrm{lab}}$; recoils avoid the opposite direction, from which the wind
@@ -129,7 +129,7 @@ exposure by about a factor of three; for an ideal one, by 1.4.
 **Figure 4.** (a) $N_{3\sigma}$ for an observation centred on each day of 2026 (thick lines,
 weekly sampling) and for one year of data accumulated in Galactic coordinates (thin horizontal
 lines), for signed (black) and axial (vermilion) readout, SHM (solid) and flow (dashed); the
-dotted line marks 2 June. (b) Expected significance $Z=\sqrt{2N\,D_{\mathrm{KL}}}$ with which
+dotted line marks 2 June. (b) Expected significance $`Z=\sqrt{2N\,D_{\mathrm{KL}}}`$ with which
 $N$ signal events distinguish the halo from its mirror image through the annual-mean lab
 velocity (a wind of the same speed blowing from the opposite direction), using signed recoils
 on a single day (black), axial recoils with event times and energies over one year

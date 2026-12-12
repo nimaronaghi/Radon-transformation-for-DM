@@ -21,7 +21,9 @@ Sun this means u_r = −u_x, u_θ = −u_z and u_φ = −u_y (`dm_radon.halo.sph
 
 A detector moves through the Galactic rest frame with
 
-$$\mathbf V_{\rm lab}(t)=\mathbf v_{\rm LSR}+\mathbf v_{\odot,\rm pec}+\mathbf v_\oplus(t)+\mathbf v_{\rm rot}(t),$$
+```math
+\mathbf V_{\rm lab}(t)=\mathbf v_{\rm LSR}+\mathbf v_{\odot,\rm pec}+\mathbf v_\oplus(t)+\mathbf v_{\rm rot}(t),
+```
 
 with **v**_LSR = (0, 220, 0) km/s, the solar peculiar velocity (11.1, 12.24, 7.25) km/s
 (Schönrich, Binney & Dehnen 2010), Earth's orbital velocity **v**_⊕ and the site's
@@ -35,7 +37,9 @@ astropy) to better than 0.02 km/s over 2026; |**V**_lab| peaks at the turn of Ma
 
 For a normalized velocity distribution f(**v**) in the laboratory frame,
 
-$$\hat f(w,\hat{\mathbf q})=\int\delta(\mathbf v\cdot\hat{\mathbf q}-w)\,f(\mathbf v)\,d^3v\qquad[\mathrm{s\,km^{-1}}]$$
+```math
+\hat f(w,\hat{\mathbf q})=\int\delta(\mathbf v\cdot\hat{\mathbf q}-w)\,f(\mathbf v)\,d^3v\qquad[\mathrm{s\,km^{-1}}]
+```
 
 (Gondolo 2002, Eq. 18). Properties used throughout and tested in the suite:
 
@@ -48,20 +52,28 @@ $$\hat f(w,\hat{\mathbf q})=\int\delta(\mathbf v\cdot\hat{\mathbf q}-w)\,f(\math
 
 For elastic scattering the plane offset is the minimum speed
 
-$$v_{\min}=c\sqrt{\frac{m_N E_R}{2\mu_{\chi N}^2}},\qquad \mu_{\chi N}=\frac{m_\chi m_N}{m_\chi+m_N}.$$
+```math
+v_{\min}=c\sqrt{\frac{m_N E_R}{2\mu_{\chi N}^2}},\qquad \mu_{\chi N}=\frac{m_\chi m_N}{m_\chi+m_N}.
+```
 
 ## Velocity distributions
 
 **Standard Halo Model (SHM).** An isotropic Maxwellian with most probable speed v₀,
 sharply truncated at the escape speed:
 
-$$f(\mathbf u)=\frac{\Theta(v_{\rm esc}-|\mathbf u|)}{N_{\rm esc}\,(2\pi\sigma^2)^{3/2}}\,e^{-|\mathbf u|^2/2\sigma^2},\qquad \sigma=\frac{v_0}{\sqrt2},$$
+```math
+f(\mathbf u)=\frac{\Theta(v_{\rm esc}-|\mathbf u|)}{N_{\rm esc}\,(2\pi\sigma^2)^{3/2}}\,e^{-|\mathbf u|^2/2\sigma^2},\qquad \sigma=\frac{v_0}{\sqrt2},
+```
 
-$$N_{\rm esc}=\mathrm{erf}\!\left(\frac{z}{\sqrt2}\right)-\sqrt{\frac{2}{\pi}}\,z\,e^{-z^2/2},\quad z=\frac{v_{\rm esc}}{\sigma}.$$
+```math
+N_{\rm esc}=\mathrm{erf}\!\left(\frac{z}{\sqrt2}\right)-\sqrt{\frac{2}{\pi}}\,z\,e^{-z^2/2},\quad z=\frac{v_{\rm esc}}{\sigma}.
+```
 
 Its Radon transform is analytic:
 
-$$\hat f(w,\hat{\mathbf q})=\frac{e^{-u^2/2\sigma^2}-e^{-v_{\rm esc}^2/2\sigma^2}}{N_{\rm esc}\sqrt{2\pi}\,\sigma}\ \ \text{for }|u|<v_{\rm esc},\qquad u=w+\hat{\mathbf q}\cdot\mathbf V_{\rm lab}.$$
+```math
+\hat f(w,\hat{\mathbf q})=\frac{e^{-u^2/2\sigma^2}-e^{-v_{\rm esc}^2/2\sigma^2}}{N_{\rm esc}\sqrt{2\pi}\,\sigma}\ \ \text{for }|u|<v_{\rm esc},\qquad u=w+\hat{\mathbf q}\cdot\mathbf V_{\rm lab}.
+```
 
 Here σ is the **one-dimensional** dispersion, v₀/√2 ≈ 155.6 km/s for v₀ = 220 km/s. The
 three-dimensional dispersion √(3/2) v₀ ≈ 269 km/s describes the same distribution but
@@ -86,7 +98,9 @@ McCabe 2010), including the regime where the observer outruns the escape speed.
 For spin-independent, isospin-conserving scattering on a target with nuclear mass
 fractions C_i (Reynoso-Cordova et al. 2026, Eq. 2):
 
-$$\frac{d^2R}{dE_R\,d\Omega}=\frac{\rho_\chi\,\sigma_p}{4\pi\,m_\chi\,\mu_{\chi p}^2}\sum_i C_i A_i^2F_i^2(E_R)\,\hat f\big(v_{\min,i}(E_R),\hat{\mathbf q}\big).$$
+```math
+\frac{d^2R}{dE_R\,d\Omega}=\frac{\rho_\chi\,\sigma_p}{4\pi\,m_\chi\,\mu_{\chi p}^2}\sum_i C_i A_i^2F_i^2(E_R)\,\hat f\big(v_{\min,i}(E_R),\hat{\mathbf q}\big).
+```
 
 Integrating over the sky gives the familiar dR/dE_R = ρσ_p/(2 m_χ μ²) Σ C_i A_i² F_i² η,
 which the tests check to 10⁻⁶ or better. In units of events/(tonne yr keV sr) the prefactor
@@ -118,7 +132,9 @@ Following Reynoso-Cordova et al. (2026), recoil directions are binned on an equa
 (4,608 cells of ≈ 9 deg², about 3° across). For N events drawn from the signal distribution p, the
 alternative is the mixture (1 − μ) p_iso + μ p with 0 ≤ μ ≤ 1 and
 
-$$\mathrm{TS}=2\Big[\max_{\mu}\ln L(\mu)-\ln L(0)\Big],\qquad Z=\sqrt{\mathrm{median}\ \mathrm{TS}}.$$
+```math
+\mathrm{TS}=2\Big[\max_{\mu}\ln L(\mu)-\ln L(0)\Big],\qquad Z=\sqrt{\mathrm{median}\ \mathrm{TS}}.
+```
 
 The maximization over μ is exact (the log-likelihood is concave in μ). The required number
 of events is the smallest N with Z ≥ 3 (or 5), estimated from 2,000–4,000 pseudo-experiments.

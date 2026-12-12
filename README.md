@@ -52,53 +52,53 @@ u_φ ≈ +75 km/s. Isolating that flow in a 100 GeV, He:CF₄, 0.25–10 keV ben
 fractions $C_i$ (Gondolo 2002), every directional signal is the velocity Radon transform
 $\hat f$ weighted by nuclear physics:
 
-$$
+```math
 \frac{\mathrm{d}^2R}{\mathrm{d}E_R\,\mathrm{d}\Omega_{\hat{\mathbf q}}}
 =\frac{\rho_\chi\,\sigma_p}{4\pi\,m_\chi\,\mu_{\chi p}^2}\sum_i C_i\,A_i^2\,F_i^2(E_R)\;
 \hat f\big(v_{\min,i}(E_R),\,\hat{\mathbf q}\big).
-$$
+```
 
 **2. The Radon transform** integrates the local velocity distribution over the plane of
 velocities that can produce a recoil along $\hat{\mathbf q}$. Moving to the laboratory only
 shifts the plane:
 
-$$
+```math
 \hat f(w,\hat{\mathbf q})=\int\mathrm{d}^3v\;\delta\big(\mathbf v\cdot\hat{\mathbf q}-w\big)\,f(\mathbf v),
 \qquad
 \hat f_{\mathrm{lab}}(w,\hat{\mathbf q})=\hat f_{\mathrm{gal}}\big(w+\hat{\mathbf q}\cdot\mathbf V_{\mathrm{lab}},\,\hat{\mathbf q}\big).
-$$
+```
 
 **3. Elastic kinematics** fixes the plane offset, the minimum speed for a recoil energy
 $E_R$ on a nucleus of mass $m_N$:
 
-$$
+```math
 v_{\min}=c\,\sqrt{\frac{m_N\,E_R}{2\,\mu_{\chi N}^2}},\qquad \mu_{\chi N}=\frac{m_\chi m_N}{m_\chi+m_N}.
-$$
+```
 
 **4. The Standard Halo Model** (a Maxwellian of one-dimensional dispersion
 $\sigma=v_0/\sqrt2$, truncated at $v_{\mathrm{esc}}$, optionally moving with a bulk flow
 $\mathbf u_{\mathrm b}$) has an analytic transform. Integrated over the sky it returns the
 familiar halo integral $\eta$:
 
-$$
+```math
 \hat f(v_{\min},\hat{\mathbf q})=\frac{e^{-u^2/2\sigma^2}-e^{-v_{\mathrm{esc}}^2/2\sigma^2}}{N_{\mathrm{esc}}\sqrt{2\pi}\,\sigma},
 \quad u=v_{\min}+\hat{\mathbf q}\cdot(\mathbf V_{\mathrm{lab}}-\mathbf u_{\mathrm b}),
 \qquad
 \oint\mathrm{d}\Omega\;\hat f(v_{\min},\hat{\mathbf q})=2\pi\,\eta(v_{\min}).
-$$
+```
 
 **5. Rejecting isotropy.** Recoil directions $\hat{\mathbf q}_k$ are tested against the
 isotropic distribution with a mixture likelihood ratio (Reynoso-Cordova, Bozorgnia & Piro
 2026). A detector with head–tail efficiency $\epsilon_{\mathrm{HT}}$ records
-$p_{\mathrm{obs}}(\hat{\mathbf q})=\epsilon_{\mathrm{HT}}\,p(\hat{\mathbf q})+(1-\epsilon_{\mathrm{HT}})\,p(-\hat{\mathbf q})$:
+$`p_{\mathrm{obs}}(\hat{\mathbf q})=\epsilon_{\mathrm{HT}}\,p(\hat{\mathbf q})+(1-\epsilon_{\mathrm{HT}})\,p(-\hat{\mathbf q})`$:
 
-$$
+```math
 \mathrm{TS}=2\max_{0\le\mu\le1}\sum_{k=1}^{N}\ln\Big[1-\mu+\mu\,\frac{p_{\mathrm{obs}}(\hat{\mathbf q}_k)}{p_{\mathrm{iso}}}\Big],
 \qquad
 Z=\sqrt{\mathrm{median}\,\mathrm{TS}},
 \qquad
 N_{3\sigma}\simeq\frac{9}{2\,D_{\mathrm{KL}}\big(p_{\mathrm{obs}}\,\|\,p_{\mathrm{iso}}\big)}.
-$$
+```
 
 Conventions, units and derivations: [docs/physics.md](docs/physics.md).
 

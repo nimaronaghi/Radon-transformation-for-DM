@@ -9,13 +9,13 @@ and macOS for Python 3.11–3.14.
 
 **Figure 5.** (a) Analytic Radon transform of the truncated SHM in the laboratory frame (lines)
 against a Gaussian-kernel estimate from $10^6$ sampled velocities with
-$h = 5\ \mathrm{km\,s^{-1}}$ (circles), along $-\hat{\mathbf V}_{\mathrm{lab}}$ and perpendicular
+$`h = 5\ \mathrm{km\,s^{-1}}`$ (circles), along $-\hat{\mathbf V}_{\mathrm{lab}}$ and perpendicular
 to it; the RMS difference is 0.29% of the peak. (b) Recoil spectrum of each nucleus in
 He:CF$_4$ from the closed-form halo integral (lines) and from integrating the directional rate
 over the sky (circles); maximum relative difference $9\times10^{-8}$. (c) Annual change of the
 Galactic-frame laboratory velocity at LNGS in 2026, by component and in magnitude; the dotted
 line marks the speed maximum on 2 June. The model agrees with the JPL ephemeris to better than
-$0.02\ \mathrm{km\,s^{-1}}$. (d) Median significance of the isotropy test from Monte Carlo
+$`0.02\ \mathrm{km\,s^{-1}}`$. (d) Median significance of the isotropy test from Monte Carlo
 pseudo-experiments (circles, 16th–84th percentile bars) against the Asimov approximation
 (lines).
 
