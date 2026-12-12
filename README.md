@@ -49,8 +49,8 @@ u_φ ≈ +75 km/s. Isolating that flow in a 100 GeV, He:CF₄, 0.25–10 keV ben
 ## The physics in five equations
 
 **1. Directional event rate.** For spin-independent scattering on a target with nuclear mass
-fractions $C_i$ (Gondolo 2002), every directional signal is the velocity Radon transform
-$\hat f$ weighted by nuclear physics:
+fractions $`C_i`$ (Gondolo 2002), every directional signal is the velocity Radon transform
+$`\hat f`$ weighted by nuclear physics:
 
 ```math
 \frac{\mathrm{d}^2R}{\mathrm{d}E_R\,\mathrm{d}\Omega_{\hat{\mathbf q}}}
@@ -59,7 +59,7 @@ $\hat f$ weighted by nuclear physics:
 ```
 
 **2. The Radon transform** integrates the local velocity distribution over the plane of
-velocities that can produce a recoil along $\hat{\mathbf q}$. Moving to the laboratory only
+velocities that can produce a recoil along $`\hat{\mathbf q}`$. Moving to the laboratory only
 shifts the plane:
 
 ```math
@@ -69,16 +69,16 @@ shifts the plane:
 ```
 
 **3. Elastic kinematics** fixes the plane offset, the minimum speed for a recoil energy
-$E_R$ on a nucleus of mass $m_N$:
+$`E_R`$ on a nucleus of mass $`m_N`$:
 
 ```math
 v_{\min}=c\,\sqrt{\frac{m_N\,E_R}{2\,\mu_{\chi N}^2}},\qquad \mu_{\chi N}=\frac{m_\chi m_N}{m_\chi+m_N}.
 ```
 
 **4. The Standard Halo Model** (a Maxwellian of one-dimensional dispersion
-$\sigma=v_0/\sqrt2$, truncated at $v_{\mathrm{esc}}$, optionally moving with a bulk flow
-$\mathbf u_{\mathrm b}$) has an analytic transform. Integrated over the sky it returns the
-familiar halo integral $\eta$:
+$`\sigma=v_0/\sqrt2`$, truncated at $`v_{\mathrm{esc}}`$, optionally moving with a bulk flow
+$`\mathbf u_{\mathrm b}`$) has an analytic transform. Integrated over the sky it returns the
+familiar halo integral $`\eta`$:
 
 ```math
 \hat f(v_{\min},\hat{\mathbf q})=\frac{e^{-u^2/2\sigma^2}-e^{-v_{\mathrm{esc}}^2/2\sigma^2}}{N_{\mathrm{esc}}\sqrt{2\pi}\,\sigma},
@@ -87,9 +87,9 @@ familiar halo integral $\eta$:
 \oint\mathrm{d}\Omega\;\hat f(v_{\min},\hat{\mathbf q})=2\pi\,\eta(v_{\min}).
 ```
 
-**5. Rejecting isotropy.** Recoil directions $\hat{\mathbf q}_k$ are tested against the
+**5. Rejecting isotropy.** Recoil directions $`\hat{\mathbf q}_k`$ are tested against the
 isotropic distribution with a mixture likelihood ratio (Reynoso-Cordova, Bozorgnia & Piro
-2026). A detector with head–tail efficiency $\epsilon_{\mathrm{HT}}$ records
+2026). A detector with head–tail efficiency $`\epsilon_{\mathrm{HT}}`$ records
 $`p_{\mathrm{obs}}(\hat{\mathbf q})=\epsilon_{\mathrm{HT}}\,p(\hat{\mathbf q})+(1-\epsilon_{\mathrm{HT}})\,p(-\hat{\mathbf q})`$:
 
 ```math

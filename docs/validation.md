@@ -8,11 +8,11 @@ and macOS for Python 3.11–3.14.
 ![Physics validation](../figures/physics_validation.png)
 
 **Figure 5.** (a) Analytic Radon transform of the truncated SHM in the laboratory frame (lines)
-against a Gaussian-kernel estimate from $10^6$ sampled velocities with
-$`h = 5\ \mathrm{km\,s^{-1}}`$ (circles), along $-\hat{\mathbf V}_{\mathrm{lab}}$ and perpendicular
+against a Gaussian-kernel estimate from $`10^6`$ sampled velocities with
+$`h = 5\ \mathrm{km\,s^{-1}}`$ (circles), along $`-\hat{\mathbf V}_{\mathrm{lab}}`$ and perpendicular
 to it; the RMS difference is 0.29% of the peak. (b) Recoil spectrum of each nucleus in
-He:CF$_4$ from the closed-form halo integral (lines) and from integrating the directional rate
-over the sky (circles); maximum relative difference $9\times10^{-8}$. (c) Annual change of the
+He:CF$`_4`$ from the closed-form halo integral (lines) and from integrating the directional rate
+over the sky (circles); maximum relative difference $`9\times10^{-8}`$. (c) Annual change of the
 Galactic-frame laboratory velocity at LNGS in 2026, by component and in magnitude; the dotted
 line marks the speed maximum on 2 June. The model agrees with the JPL ephemeris to better than
 $`0.02\ \mathrm{km\,s^{-1}}`$. (d) Median significance of the isotropy test from Monte Carlo
@@ -52,7 +52,7 @@ are in [`examples/estimator-validation/`](../examples/estimator-validation/).
 
 ![Estimator validation maps](../examples/estimator-validation/sky_maps.png)
 
-*Particle estimates of a synthetic halo plus a cold stream at $E_R = 5$, 20 and 40 keV (left) and
+*Particle estimates of a synthetic halo plus a cold stream at $`E_R = 5`$, 20 and 40 keV (left) and
 their residuals from the analytic transform smoothed by the same kernel, in per cent of the
 analytic peak (right). The companion figure `validation.png` shows the projection along the
 stream direction and the histogram refinement, computed with the same particles and kernel

@@ -40,12 +40,12 @@ distribution.
 ![Directional recoil maps](../figures/lmc_flow_maps.png)
 
 **Figure 1.** Directional recoil rate $`\mathrm{d}^2R/\mathrm{d}E_R\,\mathrm{d}\Omega`$ in Galactic
-coordinates (Mollweide projection, $l=0^\circ$ at the centre and increasing to the left,
-graticule every $30^\circ$) for the SHM (left), the SHM with a counter-rotating bulk flow
-$`u_\phi = 75\ \mathrm{km\,s^{-1}}`$ (centre) and their ratio (right), for $m_\chi = 100$ GeV on
-He:CF$_4$ at LNGS on 2 June 2026. Rows: $E_R = 1$ keV, $E_R = 5$ keV and the rate integrated
-over $0.25$–$10$ keV. Each row is normalized to its SHM maximum. The cross marks
-$-\hat{\mathbf V}_{\mathrm{lab}}$; recoils avoid the opposite direction, from which the wind
+coordinates (Mollweide projection, $`l=0^\circ`$ at the centre and increasing to the left,
+graticule every $`30^\circ`$) for the SHM (left), the SHM with a counter-rotating bulk flow
+$`u_\phi = 75\ \mathrm{km\,s^{-1}}`$ (centre) and their ratio (right), for $`m_\chi = 100`$ GeV on
+He:CF$`_4`$ at LNGS on 2 June 2026. Rows: $`E_R = 1`$ keV, $`E_R = 5`$ keV and the rate integrated
+over $`0.25`$–$`10`$ keV. Each row is normalized to its SHM maximum. The cross marks
+$`-\hat{\mathbf V}_{\mathrm{lab}}`$; recoils avoid the opposite direction, from which the wind
 arrives (the constellation Cygnus).
 
 At low energies the recoils form the well-known ring around −**V**_lab (Bozorgnia, Gelmini &
@@ -68,11 +68,11 @@ Monte Carlo medians; the Asimov approximation agrees to within 5% for every entr
 
 ![Isotropy event counts](../figures/isotropy_events.png)
 
-**Figure 2.** Number of signal events $N_{3\sigma}$ needed to reject isotropy at $3\sigma$
-(median significance). (a) Against the mean azimuthal velocity $u_\phi$ of a bulk flow added
-to the SHM (bottom axis; $u_\phi>0$ is counter-rotation) and the resulting effective wind speed
-$|\mathbf V_{\mathrm{lab}}-\mathbf u_{\mathrm b}|$ (top axis), for signed (black) and axial
-(vermilion) readout; dotted lines mark the SHM and the LMC-like flow. (b) Against $m_\chi$ for
+**Figure 2.** Number of signal events $`N_{3\sigma}`$ needed to reject isotropy at $`3\sigma`$
+(median significance). (a) Against the mean azimuthal velocity $`u_\phi`$ of a bulk flow added
+to the SHM (bottom axis; $`u_\phi>0`$ is counter-rotation) and the resulting effective wind speed
+$`|\mathbf V_{\mathrm{lab}}-\mathbf u_{\mathrm b}|`$ (top axis), for signed (black) and axial
+(vermilion) readout; dotted lines mark the SHM and the LMC-like flow. (b) Against $`m_\chi`$ for
 the SHM (solid) and the flow (dashed). Lines: Asimov approximation; circles: Monte Carlo with
 2,000 pseudo-experiments.
 
@@ -85,9 +85,9 @@ roughly like exp(V²/2σ²) at low energies. The dipole, which only signed reado
 grows much more slowly.
 
 **An axial blind spot.** For axial readout, the requirement peaks at ≈ 14,800 events near
-$m_\chi \approx 22.8$ GeV for the SHM, against ≈ 370 at 100 GeV. There the recoil ring sits
+$`m_\chi \approx 22.8`$ GeV for the SHM, against ≈ 370 at 100 GeV. There the recoil ring sits
 near the angle where the second Legendre moment of the folded distribution,
-$\langle P_2(\hat{\mathbf q}\cdot\hat{\mathbf w})\rangle$, changes sign (at 22.5 GeV), and the
+$`\langle P_2(\hat{\mathbf q}\cdot\hat{\mathbf w})\rangle`$, changes sign (at 22.5 GeV), and the
 sky looks almost isotropic to a sense-blind detector. The flow moves the blind spot to
 ≈ 18.4 GeV and lowers it to ≈ 2,600 events. Signed readout has no gap. See [research note 7](research-notes.md#7-axial-detectors-have-a-mass-blind-spot-new-in-this-work).
 
@@ -95,12 +95,12 @@ sky looks almost isotropic to a sense-blind detector. The flow moves the blind s
 
 ![Readout requirements](../figures/readout_requirements.png)
 
-**Figure 3.** (a) $N_{3\sigma}$ against the head–tail efficiency $\epsilon_{\mathrm{HT}}$, the
-fraction of recoils reconstructed with the correct sense ($\epsilon_{\mathrm{HT}}=0.5$ is an
+**Figure 3.** (a) $`N_{3\sigma}`$ against the head–tail efficiency $`\epsilon_{\mathrm{HT}}`$, the
+fraction of recoils reconstructed with the correct sense ($`\epsilon_{\mathrm{HT}}=0.5`$ is an
 axial detector), for perfect angular reconstruction (black) and a von Mises–Fisher resolution
-$\sigma_\theta = 30^\circ$ (vermilion), for the SHM (solid) and the flow (dashed); circles:
-Monte Carlo. (b) Ratio $N_{3\sigma}^{\mathrm{SHM}}/N_{3\sigma}^{\mathrm{flow}}$ for angular
-resolutions $\sigma_\theta$ from $0^\circ$ to $45^\circ$.
+$`\sigma_\theta = 30^\circ`$ (vermilion), for the SHM (solid) and the flow (dashed); circles:
+Monte Carlo. (b) Ratio $`N_{3\sigma}^{\mathrm{SHM}}/N_{3\sigma}^{\mathrm{flow}}`$ for angular
+resolutions $`\sigma_\theta`$ from $`0^\circ`$ to $`45^\circ`$.
 
 | Head–tail efficiency, resolution | SHM | Flow |
 | --- | ---: | ---: |
@@ -126,15 +126,15 @@ exposure by about a factor of three; for an ideal one, by 1.4.
 
 ![Annual effects](../figures/annual_head_tail.png)
 
-**Figure 4.** (a) $N_{3\sigma}$ for an observation centred on each day of 2026 (thick lines,
+**Figure 4.** (a) $`N_{3\sigma}`$ for an observation centred on each day of 2026 (thick lines,
 weekly sampling) and for one year of data accumulated in Galactic coordinates (thin horizontal
 lines), for signed (black) and axial (vermilion) readout, SHM (solid) and flow (dashed); the
 dotted line marks 2 June. (b) Expected significance $`Z=\sqrt{2N\,D_{\mathrm{KL}}}`$ with which
-$N$ signal events distinguish the halo from its mirror image through the annual-mean lab
+$`N`$ signal events distinguish the halo from its mirror image through the annual-mean lab
 velocity (a wind of the same speed blowing from the opposite direction), using signed recoils
 on a single day (black), axial recoils with event times and energies over one year
 (vermilion), axial recoils with times only (orange), or energies and times without directions
-(blue); SHM solid, flow dashed. Axial recoils without event times give $Z = 0$.
+(blue); SHM solid, flow dashed. Axial recoils without event times give $`Z = 0`$.
 
 **Season.** The cost is lowest around 2 June, when the Earth moves fastest through the halo,
 and highest in December. A year of data smears the pattern by Earth's ±15 km/s orbital motion
