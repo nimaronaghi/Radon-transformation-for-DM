@@ -1,15 +1,16 @@
 # Directional dark matter detection with dm-radon
 
 `dm-radon` is a Python package that predicts which way atomic nuclei would recoil
-if struck by dark matter. It turns a model of particle velocities or a sample from
-a simulation into a sky map of recoil directions. Earth's motion through the Milky
-Way gives the map a distinctive pattern. How many tracks would a detector need to
-distinguish that pattern from a uniform sky?
+if struck by dark matter. It uses the Radon transform to calculate a sky map of
+recoil rates from an analytic velocity distribution or a sample of simulated
+particles.
 
-The answer depends on what the detector can measure. In the example below, the
-Standard Halo Model requires an estimated **368 signal events** if the detector
-records only the axis of each track. If it can also tell which end came first
-(*head–tail recognition*), the estimate falls to **26**.
+Earth's motion through the Milky Way makes some recoil directions more likely
+than others. In the Standard Halo Model benchmark below, a detector that measures
+only the axis of each track would need an estimated 368 signal events to
+distinguish this pattern from a uniform sky at nominal 3σ. If it can also tell
+which end of the track came first (*head–tail recognition*), the estimate falls
+to 26 events.
 
 ## A counter-rotating dark matter flow
 
@@ -123,12 +124,13 @@ particle estimator, run
 
 ## Research background
 
-Nima Ronaghi developed `dm-radon` from research at the University of Alberta on
-[how the Large Magellanic Cloud affects dark matter searches](https://arxiv.org/abs/2302.04281).
+The project grew out of research at the University of Alberta on how the Large
+Magellanic Cloud affects dark matter searches
+([Smith-Orlik, Ronaghi, Bozorgnia et al., 2023](https://arxiv.org/abs/2302.04281)).
 The [research notes](docs/research-notes.md) examine which properties of the
 velocity distribution can be inferred from recoil tracks.
 
-If you use the package, please cite the [software](CITATION.cff),
+If you use the package, please cite [dm-radon by Nima Ronaghi](CITATION.cff),
 [Gondolo (2002)](https://arxiv.org/abs/hep-ph/0209110) for the Radon transform
 and [Reynoso-Cordova, Bozorgnia & Piro (2026)](https://arxiv.org/abs/2606.12535)
 for the directional benchmark. Released under the [MIT License](LICENSE).
