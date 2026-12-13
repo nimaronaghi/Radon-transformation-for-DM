@@ -17,16 +17,18 @@ from .rates import (
     sky_probabilities,
 )
 from .sky import Readout, directions_from_lb, sky_grid
-from .statistics import asimov_events, events_to_reject_isotropy, kl_from_isotropy
+from .statistics import (asimov_events, calibrated_significance, events_to_reject_isotropy,
+                         isotropy_threshold, kl_from_isotropy)
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "DarkMatter", "GaussianHalo", "HE_CF4", "HE_SF6", "HaloMixture", "LNGS", "Location",
     "MaxwellianHalo", "NUCLEI", "Nucleus", "ParticleHalo", "Readout", "Target",
-    "asimov_events", "directional_rate", "directions_from_lb", "earth_orbital_velocity",
-    "energy_integrated_rate", "events_to_reject_isotropy", "gaussian_radon",
-    "histogram_radon", "kl_from_isotropy", "lab_velocity", "maximum_recoil_energy",
+    "asimov_events", "calibrated_significance", "directional_rate", "directions_from_lb",
+    "earth_orbital_velocity", "energy_integrated_rate", "events_to_reject_isotropy",
+    "gaussian_radon", "histogram_radon", "isotropy_threshold", "kl_from_isotropy",
+    "lab_velocity", "maximum_recoil_energy",
     "maxwellian_radon", "mean_inverse_speed", "minimum_speed", "particle_radon",
     "recoil_spectrum", "reduced_mass", "sky_grid", "sky_probabilities", "solar_velocity",
 ]

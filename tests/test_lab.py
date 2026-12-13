@@ -1,4 +1,4 @@
-"""Laboratory velocity: reference epochs, orbital physics and (optionally) the JPL ephemeris."""
+"""Laboratory velocity: reference epochs, orbital physics and (optionally) Astropy's ephemeris."""
 
 from datetime import UTC, datetime
 
@@ -75,7 +75,9 @@ def test_rotation_velocity_magnitude_and_direction():
     np.testing.assert_allclose(later, -velocity, atol=2e-4)
 
 
-def test_orbital_velocity_agrees_with_jpl_ephemeris():
+def test_orbital_velocity_agrees_with_astropy_erfa_ephemeris():
+    # Astropy's default "builtin" solar-system ephemeris is ERFA's epv00 series (not a JPL
+    # DE kernel); it is far more accurate than the 0.02 km/s tolerance tested here.
     pytest.importorskip("astropy")
     import astropy.units as u
     from astropy.coordinates import (CartesianRepresentation, EarthLocation, Galactic, ICRS,
@@ -86,13 +88,13 @@ def test_orbital_velocity_agrees_with_jpl_ephemeris():
                for axis in np.eye(3)]
     rotation = np.array(columns).T
     np.testing.assert_allclose(rotation, ICRS_TO_GALACTIC, atol=1e-7)
-    for day in YEAR[::15]:
+    for day in YEAR[::5]:
         moment = Time(str(day) + "T06:00:00", scale="utc")
         _, earth = get_body_barycentric_posvel("earth", moment)
         _, sun = get_body_barycentric_posvel("sun", moment)
         reference = rotation @ (earth - sun).xyz.to(u.km / u.s).value
         actual = earth_orbital_velocity(np.datetime64(str(day) + "T06:00"))
-        assert np.linalg.norm(actual - reference) < 0.03
+        assert np.linalg.norm(actual - reference) < 0.02
     from astropy.utils import iers
 
     site = EarthLocation.from_geodetic(LNGS.longitude_deg * u.deg, LNGS.latitude_deg * u.deg, 0 * u.m)

@@ -58,15 +58,16 @@ def directional_rate(energies_kev, directions, *, halo, target, dark_matter, lab
                      per_nucleus=False):
     """d2R/dE dOmega in events / (tonne yr keV sr), shape (n_energy, n_direction).
 
-    With ``per_nucleus=True`` returns a dict of contributions keyed by symbol.
+    With ``per_nucleus=True`` returns a dict of contributions keyed by
+    :meth:`Target.labels` (the element symbol unless isotopes share one).
     """
     energies = _energies(energies_kev)
     parts = {}
-    for nucleus, fraction in target.components:
+    for label, (nucleus, fraction) in zip(target.labels(), target.components, strict=True):
         vmin = minimum_speed(energies, dark_matter.mass_gev, nucleus.mass_gev)
         transform = halo.radon(vmin, directions, lab_velocity)
         coefficient = dark_matter.nucleus_coefficient(nucleus, fraction, energies)
-        parts[nucleus.symbol] = coefficient[:, None] * transform / (4.0 * np.pi)
+        parts[label] = coefficient[:, None] * transform / (4.0 * np.pi)
     return parts if per_nucleus else sum(parts.values())
 
 
@@ -108,7 +109,11 @@ def energy_integrated_rate(energy_range_kev, directions, *, halo, target, dark_m
 
 def sky_probabilities(rate_map, solid_angles):
     """Normalize a rate map per steradian into per-cell event probabilities."""
-    weights = np.asarray(rate_map, dtype=float) * np.asarray(solid_angles, dtype=float).reshape(-1)
+    rates = finite_array(rate_map, "rate_map")
+    cells = finite_array(solid_angles, "solid_angles").reshape(-1)
+    if np.any(rates < 0) or np.any(cells <= 0) or rates.shape[-1] != cells.size:
+        raise ValueError("rates must be nonnegative with one positive solid angle per cell")
+    weights = rates * cells
     total = weights.sum(axis=-1, keepdims=True)
     if np.any(total <= 0):
         raise ValueError("rate map has no events in the selected window")

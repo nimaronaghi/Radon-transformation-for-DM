@@ -41,7 +41,7 @@ def _legend_handles(first, second):
             + [Line2D([], [], color=GREY, ls=style, label=label) for style, label in second])
 
 
-def _mollweide(fig, rect, grid, values, cmap, norm):
+def _mollweide(fig, rect, grid, values, cmap, norm, orientation=False):
     ax = fig.add_axes(rect, projection="mollweide")
     latitude, shown = _display_latitude_cells(grid["latitude_edges_rad"], values)
     artist = ax.pcolormesh(-grid["longitude_edges_rad"], latitude, shown, shading="flat",
@@ -52,6 +52,11 @@ def _mollweide(fig, rect, grid, values, cmap, norm):
     ax.set_yticklabels([])
     ax.grid(color="white", linewidth=0.3, alpha=0.55)
     ax.tick_params(length=0)
+    if orientation:                     # Galactic longitude increases to the left
+        for x, text in ((-120, r"$120^\circ$"), (0, r"$l = 0^\circ$"), (120, r"$240^\circ$")):
+            ax.text(np.deg2rad(x), np.deg2rad(-8), text, ha="center", va="top", fontsize=6,
+                    color="white", path_effects=[patheffects.withStroke(linewidth=1.4,
+                                                                        foreground="black")])
     return ax, artist
 
 
@@ -81,20 +86,22 @@ def plot_flow_maps(maps, output):
         for x0, header in zip(lefts, headers, strict=True):
             fig.text((x0 + panel_w / 2) / WIDTH, 1 - 0.08 / height, header, ha="center", va="top")
         rate_norm = Normalize(0.0, 1.0)
-        ratio_norm = TwoSlopeNorm(vmin=-2.0, vcenter=0.0, vmax=2.0)
+        ratios = [np.log2(flow / shm) for _, shm, flow in rows]
+        low = min(-2.0, float(np.floor(4 * min(r.min() for r in ratios)) / 4))
+        high = max(np.log2(1.2), float(np.ceil(4 * max(r.max() for r in ratios)) / 4))
+        ratio_norm = TwoSlopeNorm(vmin=low, vcenter=0.0, vmax=high)
         for row, (label, shm, flow) in enumerate(rows):
             y0 = height - top - (row + 1) * row_h + (row_h - panel_h) / 2
             fig.text(0.16 / WIDTH, (y0 + panel_h / 2) / height, label, rotation=90,
                      ha="center", va="center")
             scale = shm.max()
-            with np.errstate(divide="ignore", invalid="ignore"):
-                ratio = np.clip(np.log2(flow / shm), -2, 2)
+            ratio = np.log2(flow / shm)
             panels = ((shm / scale, "cividis", rate_norm), (flow / scale, "cividis", rate_norm),
                       (ratio, "RdBu_r", ratio_norm))
             for col, (values, cmap, norm) in enumerate(panels):
                 ax, artist = _mollweide(fig, [lefts[col] / WIDTH, y0 / height, panel_w / WIDTH,
                                               panel_h / height], grid, values.reshape(shape),
-                                        cmap, norm)
+                                        cmap, norm, orientation=(row, col) == (0, 0))
                 _mark(ax, -velocity, *(("black", "white") if col == 2 else ()))
                 fig.text((lefts[col] + 0.02) / WIDTH, (y0 + panel_h - 0.02) / height,
                          f"({chr(97 + 3 * row + col)})", ha="left", va="top", fontsize=8)
@@ -105,14 +112,16 @@ def plot_flow_maps(maps, output):
         bar = fig.add_axes([(lefts[0] + 0.30) / WIDTH, 0.40 / height,
                             (lefts[1] + panel_w - lefts[0] - 0.60) / WIDTH, 0.07 / height])
         colorbar = fig.colorbar(rate_artist, cax=bar, orientation="horizontal")
-        colorbar.set_label(r"$\mathrm{d}^2R/\mathrm{d}E_R\,\mathrm{d}\Omega$, normalized to the "
-                           "SHM maximum of each row")
+        colorbar.set_label("Recoil rate per solid angle, normalized to the SHM maximum of each row")
         colorbar.ax.tick_params(direction="out", length=2.5, top=False)
         bar = fig.add_axes([(lefts[2] + 0.25) / WIDTH, 0.40 / height, (panel_w - 0.50) / WIDTH,
                             0.07 / height])
+        labels = {0.25: r"$1/4$", 0.5: r"$1/2$", 1.0: r"$1$", 1.2: r"$1.2$", 2.0: r"$2$",
+                  4.0: r"$4$"}
+        shown = [r for r in labels if low - 1e-9 <= np.log2(r) <= high + 1e-9]
         colorbar = fig.colorbar(ratio_artist, cax=bar, orientation="horizontal",
-                                ticks=[-2, -1, 0, 1, 2])
-        colorbar.ax.set_xticklabels([r"$1/4$", r"$1/2$", r"$1$", r"$2$", r"$4$"])
+                                ticks=np.log2(shown))
+        colorbar.ax.set_xticklabels([labels[r] for r in shown])
         colorbar.set_label(r"$R_\mathrm{flow}/R_\mathrm{SHM}$")
         colorbar.ax.tick_params(direction="out", length=2.5, top=False)
         _save(fig, Path(output) / "lmc_flow_maps", FORMATS)
@@ -161,20 +170,26 @@ def plot_isotropy(results, output):
         _panel(ax, "a", y=0.97)
         ax.legend(loc="upper right")
         ax = axes[1]
+        bins = masses.get("energy_bins", 4)
+        binned = f"axial_{bins}_energy_bins"
         for key, color, style in (("shm_signed", BLACK, "-"), ("flow_signed", BLACK, "--"),
-                                  ("shm_axial", VERMILION, "-"), ("flow_axial", VERMILION, "--")):
+                                  ("shm_axial", VERMILION, "-"), ("flow_axial", VERMILION, "--"),
+                                  (f"shm_{binned}", BLUE, "-"), (f"flow_{binned}", BLUE, "--")):
+            if key not in masses["asimov_3sigma"]:
+                continue
             curve = np.asarray(masses["asimov_3sigma"][key], float)
             ax.plot(curve[:, 0], curve[:, 1], color=color, ls=style)
-            points = np.asarray([p for p in masses["mc_3sigma"][key] if p[1] is not None], float)
+            points = np.asarray([p for p in masses["mc_3sigma"].get(key, []) if p[1] is not None],
+                                float)
             if points.size:
                 ax.plot(points[:, 0], points[:, 1], "o", color=color, mfc="white", mew=0.9)
-        ax.legend(handles=_legend_handles(((BLACK, "Signed"), (VERMILION, "Axial")),
-                                          (("-", "SHM"), ("--", r"SHM $+$ flow"))),
-                  loc="upper right", ncol=2)
+        ax.legend(handles=_legend_handles(
+            ((BLACK, "Signed"), (VERMILION, "Axial"), (BLUE, rf"Axial, {bins} $E_R$ bins")),
+            (("-", "SHM"), ("--", r"SHM $+$ flow"))), loc="upper right", ncol=2)
         ax.set_xscale("log")
         ax.set_yscale("log")
         _log_ticks(ax.yaxis)
-        ax.set_ylim(5, 1.5e5)
+        ax.set_ylim(5, 1e6)
         ax.set_xlim(4.5, 1100)
         ax.set_xlabel(r"Dark-matter mass $m_\chi\ [\mathrm{GeV}]$")
         ax.set_ylabel(N3)
@@ -218,7 +233,7 @@ def plot_readout(results, output):
         ax.set_xlim(0.48, 1.02)
         ax.set_ylim(0.8, 3.6)
         ax.set_xlabel(r"Head-tail efficiency $\epsilon_\mathrm{HT}$")
-        ax.set_ylabel(r"$N_{3\sigma}^\mathrm{SHM}/N_{3\sigma}^\mathrm{flow}$")
+        ax.set_ylabel(r"Asimov ratio $N_{3\sigma}^\mathrm{SHM}/N_{3\sigma}^\mathrm{flow}$")
         ax.legend(loc="upper right")
         _panel(ax, "b", x=0.04)
         _save(fig, Path(output) / "readout_requirements", FORMATS)
@@ -257,15 +272,17 @@ def plot_annual(results, output, benchmark_date):
         _panel(ax, "a")
         ax = axes[1]
         events = np.geomspace(1, 1e5, 200)
-        channels = (("signed_one_day", BLACK, "Signed, single day"),
-                    ("axial_year_time_energy_resolved", VERMILION, r"Axial $+$ time $+$ energy"),
-                    ("axial_year_time_resolved", ORANGE, r"Axial $+$ time"),
-                    ("energy_only_year_time_resolved", BLUE, r"Energy $+$ time, no direction"))
-        for key, color, label in channels:
-            for halo, style in (("shm", "-"), ("flow", "--")):
+        channels = (("signed_one_day", BLACK, None, "Signed, single day"),
+                    ("axial_year_time_energy_resolved", VERMILION, "s",
+                     r"Axial $+$ time $+$ energy"),
+                    ("axial_year_time_resolved", ORANGE, "^", r"Axial $+$ time"),
+                    ("energy_only_year_time_resolved", BLUE, "o", r"Energy $+$ time, no direction"))
+        for index, (key, color, marker, label) in enumerate(channels):
+            for shift, (halo, style) in enumerate((("shm", "-"), ("flow", "--"))):
                 divergence = mirror[halo][key]["kl_per_event"]
                 ax.plot(events, np.sqrt(2.0 * events * divergence), color=color, ls=style,
-                        label=label if halo == "shm" else None)
+                        marker=marker, markevery=(6 * index + 3 * shift, 36), markersize=3.2,
+                        mfc="white", mew=0.8, label=label if halo == "shm" else None)
         ax.axhline(3.0, color=GREY, lw=0.6, ls=":")
         ax.text(1.3, 3.4, r"$3\sigma$", color=GREY, fontsize=7.5, va="bottom")
         ax.set_xscale("log")
@@ -275,7 +292,7 @@ def plot_annual(results, output, benchmark_date):
         _log_ticks(ax.xaxis)
         _log_ticks(ax.yaxis)
         ax.set_xlabel(r"Number of signal events $N$")
-        ax.set_ylabel(r"Significance $Z$, halo vs. mirror")
+        ax.set_ylabel(r"$Z_\mathrm{A} = \sqrt{2N D_\mathrm{KL}}$, halo vs. mirror")
         ax.legend(loc="lower right", fontsize=7)
         _panel(ax, "b")
         _save(fig, Path(output) / "annual_head_tail", FORMATS)
@@ -321,7 +338,7 @@ def plot_validation(results, output):
         _panel(ax, "b")
         ax = axes[1, 0]
         lab = results["lab"]
-        days = np.asarray(lab["day_of_year"])
+        days = np.asarray(lab["day_of_year"]) + 0.5        # samples are taken at noon
         velocity = np.asarray(lab["velocity_km_s"])
         change = velocity - velocity.mean(axis=0)
         for index, (name, color) in enumerate((("x", BLUE), ("y", BLACK), ("z", VERMILION))):

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "package_version": "0.2.0",
+  "package_version": "0.3.0",
   "data": {
     "schema_version": 1,
     "velocity_unit": "km/s",
@@ -43,25 +43,25 @@
     "matplotlib": "3.11.2"
   },
   "source_sha256": {
-    "__init__.py": "f620a83cc3e035ca6cd8b12d25a1af15ef70fe81fe32c5399b1765ebb860a5eb",
+    "__init__.py": "da094f1bfc74e25a8ea930f1d63f1d428adfbf3bc93f9bdb3f7521aeea3813fc",
     "__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
     "_validation.py": "04393f6e0bbf83a43fd84f5de3dc9e60ab55e73e9cbf77aba2e4e1ca11cac41c",
     "cli.py": "e36dea52652100e962d6e145754fb0710fe797e4952dfb8003b4912359a872e4",
     "constants.py": "1036336c9fd02f870391e69933f81d84ab1c90a135abba8ec13ae36a22bea657",
     "data.py": "987b936142402c734c69410defe6b6bb4983bc3976d547be57ea0c348c13757c",
-    "figures.py": "c8b0ea9f0d61eab1a72716a83d42ba9edc9663e446f474834d5b2af8faffb813",
-    "halo.py": "881e8f0e1b065ab7ae44109cb0d3ec339961c9a8ec0f5cd5db3f21419dc3b83e",
+    "figures.py": "484882cc7fb964149d3c6f8a2d45133473b1a95c75399e3c84abb755db57b504",
+    "halo.py": "8e008299aacc0e326c83506485711cafe3d0bbe523a063b25b8f26a0e5a7b69e",
     "kinematics.py": "26f4a7efb2ab21a527b1ffd2f342e7fb647f5ab8b3465c4952ba5921b7235963",
-    "lab.py": "eba68fc8b2ac80fa38ccd283c9fa577f27e652a63c0ea802afc0a1d35121e5b6",
-    "nuclear.py": "63936fb121e2274f1e4bb0f19f70b00402349b491a99e768dd5ff8cf09239818",
+    "lab.py": "72d60404041c1680c0ab1cdb6f83eda257b65c9c4040c79a6894260aaa19941c",
+    "nuclear.py": "15f65a147c6da7ace7a054ea898b95eca59607be10670239ac25d824c8a12d05",
     "pipeline.py": "f39807e6d40b66821c37af5b3a25fc8b07cbfdc4dd9f38a4ffa23d9d2dcf09c1",
-    "plotting.py": "70f8ffd9b2ad2381669983c19bd4cc21aad251a8bed71c514dd9ae53dd3f6145",
-    "radon.py": "a812e33d846d86d3ae5eea0a9f5b1b3db96c73a5d489dd5516f176ae962d709d",
-    "rates.py": "6e5cd73b9169894fe82364869e1dbc2f72c84d961ef11a6aa77ca06135b8b28b",
-    "reproduce.py": "12a765eac4013fa2323cee833d633fd2e59f69574ed01b28be5302b59661bea7",
+    "plotting.py": "a074909c6ca3c952fc35d2f1dc65e5f4d8161c56ed4448e8cdbcc51f5da97c8b",
+    "radon.py": "6e06f88b651495b8c2744e486a8e3a0cec4e85f23e3f74c535063d3527a8977b",
+    "rates.py": "b44b5139ec3583e40488a46da205c1363f7fa9b6119a7d3b66ae811d4859f55a",
+    "reproduce.py": "6c029ad0efb370d5603d29815c80b771660035ca272e34c48f581a3dde592b7a",
     "sky.py": "2df3af0d9498ec4116b2876addadddafef9bfa550e338e402795fc815fe8f822",
-    "statistics.py": "c66497615b2df5dec624ee6fae21f9a83ce87d93d606fa8be1cf42acd06d3746",
-    "studies.py": "3f1ee4d78b2609dcb7202c2f6829d1a552d553ae02b606c590c30c75b35d7bbc"
+    "statistics.py": "d02e75ce7ed8732dd34f12a2b0279da8b8ea6e7d06106cf4bac15b1ab699e9a5",
+    "studies.py": "aaedc5566e734f5a80bf245e365cc69de0c33a822042c9a6c79a643b4e997e40"
   },
   "parameters": {
     "dm_mass_gev": 100.0,
@@ -123,13 +123,13 @@
   },
   "outputs_sha256": {
     "sky_maps.npz": "f81f7c6310302078244758c5dc9ab501401ef5d4ad1583e3db9084d6ec42108c",
-    "sky_maps.pdf": "fadea6da90ed7d9c9830409c4a83a144eb2d971a3c1d04ce18337b2be4b61a71",
+    "sky_maps.pdf": "6d481821dd22571705feaba94a8719ab6bc08612c11b81a6013cea5a0693763d",
     "sky_maps.png": "144d2cf5a0a0aa60a1a0d604f1777174fd9f6d742607dc02ba8caee75e640088",
-    "sky_maps.svg": "b7162e63debbcec618e0b3f2bfa70e653362446ac196d0be65157e68538b6e4a",
+    "sky_maps.svg": "784d687d159941cdb3bf93eb8620d86c68352be84eb86bf268b6079f8b2853c0",
     "validation.csv": "14bbdfcbc87855f33113eac96a868fa80b0c1a99ffb1230034e9175b30059a8d",
     "validation.npz": "161072a045dc669bf7f33acb4bb2ffdf1e621f27e14d59ac25d9d1c83b13b3ee",
-    "validation.pdf": "f9145c48da594e777d33acfe1be02ffc10bd09888242eca637d9d647961eede2",
+    "validation.pdf": "959b33bd0fec0ed7239761c2d727da4ae8042a1923cc85ce97a34cf5f6c48c00",
     "validation.png": "d8fb99ad25c57f79a2047879c1dfcf2f6a4d069cb9af81ff5b44aa5d77e9a76b",
-    "validation.svg": "29e3ad35c4b7914800a9dc2ec252d13778aea4114abe092153354fb541d72bc2"
+    "validation.svg": "991b4e10a3637dffc0ea4fe94de532175c9d1ed5fc07df0e78a640f8749b893d"
   }
 }

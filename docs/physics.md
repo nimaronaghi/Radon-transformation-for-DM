@@ -29,9 +29,10 @@ with **v**_LSR = (0, 220, 0) km/s, the solar peculiar velocity (11.1, 12.24, 7.2
 (Schönrich, Binney & Dehnen 2010), Earth's orbital velocity **v**_⊕ and the site's
 rotational velocity (≤ 0.47 km/s). `dm_radon.lab` computes **v**_⊕ from the Astronomical
 Almanac low-precision solar coordinates with Keplerian eccentricity terms, rotated
-ecliptic → ICRS → Galactic with the Hipparcos matrix. It agrees with the JPL ephemeris (via
-astropy) to better than 0.02 km/s over 2026; |**V**_lab| peaks at the turn of May and June
-(1 June, 21 h UTC in 2026) at 248.3 km/s.
+ecliptic → ICRS → Galactic with the Hipparcos matrix. It agrees with Astropy's default
+solar-system ephemeris (the ERFA `epv00` series, not a JPL kernel) to better than 0.02 km/s
+over 2026. Including the rotation at LNGS, |**V**_lab| peaks on 1 June 2026 at
+21:35 UTC (248.58 km/s); without the rotation term, at 21:16 UTC (248.33 km/s).
 
 ## The velocity Radon transform
 
@@ -41,7 +42,7 @@ For a normalized velocity distribution f(**v**) in the laboratory frame,
 \hat f(w,\hat{\mathbf q})=\int\delta(\mathbf v\cdot\hat{\mathbf q}-w)\,f(\mathbf v)\,d^3v\qquad[\mathrm{s\,km^{-1}}]
 ```
 
-(Gondolo 2002, Eq. 18). Properties used throughout and tested in the suite:
+(Gondolo 2002, Eq. 19). Properties used throughout and tested in the suite:
 
 * **Normalization:** ∫ f̂(w, q̂) dw = 1 for every q̂.
 * **Angular identity:** ∫ f̂(w, q̂) dΩ = 2π η(|w|), with η(v_min) = ∫_{v>v_min} f/v d³v
@@ -81,9 +82,14 @@ does not belong in this formula. The benchmark uses v₀ = 220 km/s and v_esc = 
 
 **Bulk flows.** `MaxwellianHalo(..., bulk_velocity=u_b)` moves the distribution (and its
 truncation sphere) with **u**_b; its transform is the SHM evaluated with **V**_lab − **u**_b.
-The *counter-rotating flow* of the studies has u_φ = +75 km/s, i.e. **u**_b = (0, −75, 0) km/s,
-the peak of the azimuthal velocity distribution reported for the Auriga Milky Way–LMC
-analogue by Reynoso-Cordova et al. (2026).
+The *counter-rotating flow* of the studies has u_φ = +75 km/s, i.e. **u**_b = (0, −75, 0) km/s.
+Reynoso-Cordova et al. (2026) report that the azimuthal-velocity distribution of their Auriga
+Milky Way–LMC analogue *peaks* near this value; using it as the *mean* of a translated
+Maxwellian is a modelling assumption. Two consequences of the translation are worth stating:
+the recoil distribution stays axisymmetric about the effective wind **V**_lab − **u**_b, so
+the model cannot reproduce the asymmetric, preferred-azimuth features of the simulated maps;
+and the moved truncation sphere places 0.48% of the particles above v_esc in the Galactic
+frame (3.6% for the 200 km/s end of the flow scan).
 
 **Other models.** `GaussianHalo` is an untruncated multivariate Gaussian (for example a
 triaxial, radially anisotropic halo); `ParticleHalo` wraps simulation velocities and
@@ -122,9 +128,20 @@ recoil directions onto what a detector records:
   discretized kernel is balanced by symmetric Sinkhorn scaling to a doubly stochastic
   matrix, so probability is conserved and an isotropic map stays isotropic to 10⁻¹³.
 
-Both are energy-independent approximations. For orientation, the CYGNUS feasibility study
-(Vahsen et al. 2020) reports head–tail recognition near 80% for helium and 55% for fluorine
-at 20 keV_r, with fluorine angular resolution diffusion-limited below about 50 keV_r.
+σ_θ is the small-angle width *per transverse coordinate*. Other conventions quote larger
+numbers for the same kernel, so compare like with like:
+
+| σ_θ (this package) | RMS angular error | 68% containment radius | Mean axis error (axial) |
+| ---: | ---: | ---: | ---: |
+| 15° | 21.5° | 22.8° | 19.0° |
+| 30° | 44.8° | 46.5° | 38.3° |
+| 45° | 66.7° | 69.7° | 50.6° |
+
+Both readout effects are energy-independent, illustrative constants rather than detector
+response functions. For orientation only: the CYGNUS feasibility study (Vahsen et al. 2020)
+quotes the mean recoil-axis mismeasurement (last column) and reports head–tail recognition
+near 80% for helium and 55% for fluorine at 20 keV_r in a 755:5 Torr He:SF₆ gas, outside
+the 0.25–10 keV window used here.
 
 ## Rejecting isotropy
 
@@ -136,11 +153,32 @@ alternative is the mixture (1 − μ) p_iso + μ p with 0 ≤ μ ≤ 1 and
 \mathrm{TS}=2\Big[\max_{\mu}\ln L(\mu)-\ln L(0)\Big],\qquad Z=\sqrt{\mathrm{median}\ \mathrm{TS}}.
 ```
 
-The maximization over μ is exact (the log-likelihood is concave in μ). The required number
-of events is the smallest N with Z ≥ 3 (or 5), estimated from 2,000–4,000 pseudo-experiments.
-For scans the Asimov approximation TS_A = 2N·KL(p‖p_iso) gives N_A = Z²/[2 KL]; it agrees
-with the Monte Carlo counts to within 8% across all benchmarks shown, typically 1–3%, and
-slightly overestimates them when only a few tens of events are needed.
+The maximization over μ is exact (the log-likelihood is concave in μ).
+
+**Thresholds.** The median of a discrete statistic is not monotonic in N: on a coarse sky,
+or for few events, Z(N) can fall below the target after first crossing it. The required
+number of events is therefore taken from a least-squares fit Z(N) = a√N + b to Monte Carlo
+medians (2,000–4,000 pseudo-experiments each) on about ten event counts around the crossing;
+the fit also gives an uncertainty, ±0.1–0.2 events for the signed and ±0.4–3 for the axial
+headline counts. The quoted integer is the smallest N at or above the fitted crossing.
+
+**Significance convention.** Z = √(median TS) is the *nominal* significance: it assumes the
+asymptotic null distribution of a likelihood ratio whose parameter sits on the boundary
+μ = 0, a 50:50 mixture of zero and χ²₁ (Chernoff 1954). `calibrated_significance` checks this
+by simulating isotropic experiments analysed with the same template: at the headline 3σ
+counts the median test statistic is exceeded by 0.11–0.18% of isotropic experiments, i.e.
+2.9–3.1σ one-sided (3σ corresponds to 0.135%). The suite tests both the asymptotic mixture and the exact single-event
+case. The 5σ values use the asymptotic convention without simulation.
+
+**Asimov approximation.** For scans TS_A = 2N·KL(p‖p_iso) gives N_A = Z²/[2 KL]; it agrees
+with the fitted Monte Carlo thresholds to within 8% across all benchmarks shown: to 1–3% for
+axial readout, while for signed readout, where only tens of events are needed, it is 2–7%
+high.
+
+**Energy information.** The default test uses energy-integrated maps. Keeping recoil
+energies in bins replaces p by the joint distribution over (energy bin, direction), with
+the null hypothesis isotropic in direction but sharing the signal's energy spectrum, so only
+directional information counts: N_A = Z²/[2 Σ_E p(E) KL(p(q̂|E) ‖ p_iso)].
 
 The same KL machinery quantifies how well two hypotheses can be told apart, for example a
 halo and its mirror image (see the [results](results.md)).
@@ -159,6 +197,7 @@ halo and its mirror image (see the [results](results.md)).
 * S. Vahsen et al., *CYGNUS: feasibility of a nuclear recoil observatory with directional
   sensitivity to dark matter and neutrinos* (2020), [arXiv:2008.12587](https://arxiv.org/abs/2008.12587).
 * J. D. Lewin, P. F. Smith, Astropart. Phys. 6, 87 (1996).
+* H. Chernoff, *On the distribution of the likelihood ratio*, Ann. Math. Stat. 25, 573 (1954).
 * C. Savage, K. Freese, P. Gondolo (2006), [astro-ph/0607121](https://arxiv.org/abs/astro-ph/0607121);
   C. McCabe (2010), [arXiv:1005.0579](https://arxiv.org/abs/1005.0579) (halo integral).
 * R. Schönrich, J. Binney, W. Dehnen, MNRAS 403, 1829 (2010),

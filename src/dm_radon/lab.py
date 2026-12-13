@@ -3,8 +3,9 @@
 V_lab(t) = v_LSR + v_pec + v_orbit(t) + v_rotation(t), in km/s along Galactic
 Cartesian axes. The Earth's orbital velocity uses the Astronomical Almanac
 low-precision solar coordinates with Keplerian eccentricity terms, rotated from
-ecliptic to ICRS to Galactic axes. It agrees with the JPL ephemeris (via
-astropy) to better than 0.02 km/s; the optional test suite checks this.
+ecliptic to ICRS to Galactic axes. It agrees with Astropy's default solar-system
+ephemeris (ERFA epv00) to better than 0.02 km/s over 2026; the optional test
+suite checks this.
 """
 
 from dataclasses import dataclass

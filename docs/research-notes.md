@@ -10,8 +10,9 @@ Each entry carries one of two labels:
 
 * **Verified here.** The statement is checked by a named test or computed by a study in this
   repository, and can be rerun with `python -m pytest` or `dm-radon reproduce`.
-* **Summarized.** The statement comes from earlier exploratory calculations that are not part
-  of this package. Numbers are quoted for completeness and are not reproduced here.
+* **Exploratory.** The idea comes from earlier calculations that are not part of this
+  package. It is described qualitatively; numbers that the repository cannot reproduce are
+  deliberately not quoted.
 
 None of these entries is a claim of priority; most build on established results, which are
 cited.
@@ -27,6 +28,9 @@ f*(**u**) = f(2**V**_lab − **u**), therefore produce *identical* data at every
 direction. An axial detector cannot tell whether the wind comes from Cygnus or from the
 opposite direction, no matter how many events it collects.
 
+**Derivation.** In the lab frame f*_lab(**v**) = f*(**v** + **V**_lab) = f(**V**_lab − **v**)
+= f_lab(−**v**), and folded data are blind to **v** → −**v**.
+
 **Status.** Verified here: `test_recoil_axes_cannot_distinguish_a_halo_from_its_reflection`.
 
 **Ideal uniqueness.** If complete axial data at two *different* lab velocities agree, the
@@ -41,10 +45,18 @@ the next two entries.
 folding the recoil axes. The time-integrated axial data of the halo and of its mirror are
 identical; only the timing of events differs.
 
+**Derivation.** Write **V**_lab(t) = **V̄** + **w**(t). For a circular orbit
+**w**(t + T/2) = −**w**(t), so the mirror f*(**u**) = f(2**V̄** − **u**) seen at time t is
+f*(**v** + **V**_lab(t)) = f(**V**_lab(t + T/2) − **v**): the parity-reversed lab-frame
+distribution of the original halo half a year later. Folding removes the parity, and a full
+year covers t and t + T/2 alike.
+
 **Status.** Verified here for a circular orbit
-(`test_full_year_axial_data_keep_the_reflection_ambiguity_for_a_circular_orbit`). With the
-real, eccentric Earth orbit the annual study finds a residual per-event KL divergence below
-2 × 10⁻¹¹: the symmetry survives to excellent accuracy.
+(`test_full_year_axial_data_keep_the_reflection_ambiguity_for_a_circular_orbit`). The real,
+eccentric orbit leaves a small residual: per-event KL divergences of order 10⁻¹¹ (the annual
+study finds 2.9 × 10⁻¹² for the SHM and 1.1 × 10⁻¹¹ for the flow with weekly sampling; finer
+sampling raises them by about 50%). The folded maps then differ by about 10⁻⁵ of their
+values, and of order 10¹² events would be needed to tell them apart.
 
 ## 3. Event times break the tie, but only weakly
 
@@ -53,23 +65,25 @@ real, eccentric Earth orbit the annual study finds a residual per-event KL diver
 
 | Readout | SHM | Counter-rotating flow |
 | --- | ---: | ---: |
-| Signed recoils, one day | 7 | 5 |
-| Axial + time + energy, one year | 1,367 | 784 |
-| Axial + time, one year | 1,947 | 991 |
+| Signed recoils, one day (directions only) | 8 | 6 |
+| Axial + time + energy, one year | 1,368 | 785 |
+| Axial + time, one year | 1,948 | 992 |
 | Energy + time, no directions | 10,946 | 7,299 |
-| Axial, time-integrated | never | never |
+| Axial, time-integrated | ≈ 1.5 × 10¹² | ≈ 4 × 10¹¹ |
 
-Annual motion turns an impossible measurement into a merely expensive one: 150–270 times
-more events than with head–tail recognition. The leverage is Earth's ±15 km/s projected
-velocity change against a ≈ 155 km/s dispersion, the same small ratio that controls the
-known annual directional aberration (Bozorgnia, Gelmini & Gondolo 2012).
+Annual motion makes the measurement possible but expensive: about 130–240 times more events
+than with head–tail recognition. The leverage is Earth's ±15 km/s projected velocity change
+against a ≈ 155 km/s dispersion, the same small ratio that controls the known annual
+directional aberration (Bozorgnia, Gelmini & Gondolo 2012). The one-day signed numbers are
+Asimov estimates rounded up; an exact calibration of the single-event likelihood ratio gives
+the same integers.
 
-**Summarized.** The mirror image is the *easiest* wrong-sense alternative. An earlier
-exploratory calculation allowed any positive, stationary mixture of streams in which at most
-half of the selected events come from the wrong hemisphere, with the particle mass also
-free. The closest such alternative had a per-event deviance of ≈ 2 × 10⁻⁴, against ≈ 0.1 for
-signed recoils (about 5,000 selected events per unit of expected deviance). Annual motion is
-not a practical substitute for head–tail recognition.
+**What the mirror is, and is not.** The reflected halo is a mathematical construction chosen
+because the identities above make it the natural foil for axial data. It is not a plausible
+Milky Way halo: in the Galactic frame it moves at 465 km/s (SHM) or 540 km/s (flow), and 42%
+or 60% of its particles exceed the 544 km/s escape speed. The table therefore measures what
+head–tail information is worth in principle; whether *bound* halos can mimic each other in
+axial data is a separate question that these numbers do not settle.
 
 ## 4. Particle mass and velocity scale are degenerate at a fixed boost
 
@@ -82,11 +96,9 @@ velocity (another season) breaks the degeneracy.
 **Status.** Verified here: `test_particle_mass_and_velocity_scale_are_degenerate_at_fixed_boost`
 (spectral shapes agree to 10⁻⁹; a 30 km/s boost change breaks agreement at the per-cent level).
 
-**Summarized.** The same affine construction lets a single-mass halo with structured velocities
-reproduce, at fixed boost, the directional spectrum of *several* incident species. With annual
-motion and ideal directions, the exploratory benchmarks required of order 10⁴–10⁵ selected
-events to distinguish them, and a realistic fluorine–xenon pairing supplies too few fluorine
-events for the two-target route.
+**Exploratory.** The same affine construction lets a single-mass halo with structured
+velocities reproduce, at fixed boost, the directional spectrum of *several* incident
+species; only annual motion or a second target can then separate them.
 
 ## 5. Slow particles can be invisible all year
 
@@ -98,64 +110,69 @@ Halo-independent statements are statements about the *detectable* population.
 
 **Status.** Verified here: `test_slow_populations_are_invisible_above_threshold_all_year`.
 
-**Consequence (summarized).** The same exact obstruction prevents a sparse subset of
-high-energy recoils with measured sense from "calibrating" the low-energy, sense-blind sample:
-streams slower than the high-energy threshold contribute only to the latter. In an
-exploratory benchmark, requiring one shared halo across both subsets added just 0.6% to the
-discrimination statistic.
+**Consequence (exploratory).** The same obstruction prevents a sparse subset of high-energy
+recoils with measured sense from "calibrating" the low-energy, sense-blind sample: streams
+slower than the high-energy threshold contribute only to the latter.
 
 ## 6. Dark-matter recoils split evenly about the Sun over a year
 
 **Statement.** For any stationary heliocentric velocity distribution, a circular Earth orbit
 and full-year exposure, the annual number of recoils pointing away from the Sun equals the
-number pointing toward it, at every recoil energy. Solar-neutrino recoils point away from the
-Sun, so this is a clean, halo-independent template in the ideal limit.
+number pointing toward it, at every recoil energy and for every recoil direction. Solar-
+neutrino recoils point away from the Sun, so this is a clean, halo-independent template in
+the ideal limit.
 
-**Status.** Verified here to 10⁻¹⁰:
-`test_annual_dark_matter_recoils_split_equally_about_the_sun_direction`. For an eccentric
-orbit the split is restored by weighting events by the inverse square of the Earth–Sun
-distance (Kepler's second law; summarized).
+**Derivation.** Fix a recoil direction q̂ and let ψ be the Earth's orbital phase measured
+from the ecliptic longitude of q̂. On a circular orbit Earth's velocity is perpendicular to
+the Sun direction, so the rate depends on ψ only through q̂·**v**_⊕ ∝ sin ψ, while
+q̂·ŝ_⊙ ∝ −cos ψ decides the hemisphere. The substitution ψ → π − ψ, which uniform exposure
+leaves invariant, keeps the rate and swaps the hemispheres. Earth's rotation is neglected.
 
-**Limits (summarized).** Solar gravitational focusing breaks the exact split for cold
-streams nearly aligned with the ecliptic (an extreme example reached 84% outward), although
-for halos with dispersions above about 30 km/s the correction is per-cent level and
-calculable. More fundamentally, a two-hemisphere count cannot distinguish dark matter from
-any isotropic background. The lemma is useful inside a full energy–direction–time likelihood,
-not as a standalone discriminator (compare Grothaus, Fairbairn & Monroe 2014; O'Hare et al.
-2015).
+**Status.** Verified here to 10⁻¹⁰ for shifted Maxwellians
+(`test_annual_dark_matter_recoils_split_equally_about_the_sun_direction`).
 
-## 7. Axial detectors have a mass blind spot (new in this work)
+**Limits.** The eccentric orbit and solar gravitational focusing of slow particles break
+the exact split; neither is modelled here. More fundamentally, a two-hemisphere count cannot
+distinguish dark matter from any isotropic background: the lemma is useful inside a full
+energy–direction–time likelihood, not as a standalone discriminator (compare Grothaus,
+Fairbairn & Monroe 2014; O'Hare et al. 2015).
+
+## 7. Energy-integrated axial maps hide the anisotropy near one mass (new in this work)
 
 **Result (verified here).** Without head–tail recognition the leading anisotropy is the
-quadrupole ⟨P₂(q̂·V̂)⟩ of the folded recoil distribution. At low masses (high v_min) recoils
-cluster along the wind axis (⟨P₂⟩ > 0); at high masses they spread into a wide ring
-(⟨P₂⟩ < 0). In between, the ring sits near the angle where P₂ vanishes and an axial detector
-sees an almost isotropic sky. For He:CF₄ at 0.25–10 keV the SHM requires ≈ 1.5 × 10⁴ events
-near m_χ ≈ 22.8 GeV, against ≈ 370 at 100 GeV; the counter-rotating flow moves the blind spot
-to ≈ 18.4 GeV and lowers it to ≈ 2.6 × 10³ events. The peak positions coincide with the sign
-change of ⟨P₂⟩, and the residual sensitivity there is carried by the weaker P₄ moment. Signed readout has no such gap because the dipole never vanishes. See Fig. 2(b)
-of the [results](results.md).
+quadrupole ⟨P₂(q̂·ŵ)⟩ of the folded recoil distribution about the wind direction ŵ. Recoils
+cluster along the wind axis (⟨P₂⟩ > 0) when v_min is large compared with the wind speed and
+spread into a wide ring (⟨P₂⟩ < 0) when it is small. Within one energy window both happen:
+at m_χ ≈ 23 GeV on He:CF₄, ⟨P₂⟩ runs from −0.14 at 0.25 keV to +0.14 at 10 keV, and the two
+cancel in the energy-integrated map. An axial analysis of that map then needs
+≈ 1.5 × 10⁴ events, against ≈ 370 at 100 GeV; the counter-rotating flow moves the feature
+to ≈ 18.4 GeV and lowers it to ≈ 2.6 × 10³ events. The maximum lies close to, not exactly
+at, the mass where the integrated ⟨P₂⟩ vanishes (22.5 and 17.9 GeV).
+
+This is a property of energy-integrated analyses, not of axial detectors: keeping recoil
+energies in two logarithmic bins already reduces the SHM requirement to ≈ 570 events, and
+four bins to ≈ 320. Because the cancellation depends on where the window cuts the energy
+spectrum, the mass at which it occurs moves with the analysis window. Signed readout has no
+such gap because the dipole does not cancel. See Fig. 2(b) of the [results](results.md).
 
 ## 8. Can a detector establish the sign of the local rotation?
 
-**Summarized.** The LMC-induced flow is a statement about the mean azimuthal velocity of local
-dark matter. A one-sided statistic built from signed recoils can establish a positive mean
-azimuthal velocity of the scattering population without assuming its distribution: each
-recoil is weighted so that every stream contributes in proportion to v_φ times a threshold
-taper. The obstacle is the event budget. For a 40 GeV particle and a CYGNUS-1000-like
-fluorine exposure, moderate rotation of 35–70 km/s needed roughly 750 to 44,000 signed events
-depending on threshold, against roughly 200–270 events allowed by current limits, and
-head–tail recognition above about 90% at keV energies. The construction is a methods
-result; the measurement is not feasible with planned exposures.
+**Exploratory.** The LMC-induced flow is a statement about the mean azimuthal velocity of
+local dark matter. A one-sided statistic built from signed recoils can test for a positive
+mean azimuthal velocity of the scattering population without assuming its distribution:
+each recoil is weighted so that every stream contributes in proportion to v_φ times a
+threshold taper. Its event cost is not evaluated in this package, and no feasibility claim
+is made here.
 
 ---
 
 ## Where these results come from
 
-Entries 1–6 and 8 summarize exploratory work carried out in October–November 2026 on the
-astrophysical uncertainties of directional detection, following the Milky Way–LMC studies of
-Smith-Orlik et al. (2023) and Reynoso-Cordova, Bozorgnia & Piro (2026). Entry 7 and the
-studies in [results](results.md) are new in this repository. Related literature: Kavanagh &
+Entries 1, 2 and 4–6 are exact statements with derivations and tests in this repository;
+entries 3 and 7 are computed by its studies. The exploratory remarks in entries 4, 5 and 8
+come from work carried out in October–November 2026 on the astrophysical uncertainties of
+directional detection, following the Milky Way–LMC studies of Smith-Orlik et al. (2023) and
+Reynoso-Cordova, Bozorgnia & Piro (2026). Related literature: Kavanagh &
 O'Hare (2016) on empirical directional reconstruction with folded data,
 [arXiv:1609.08630](https://arxiv.org/abs/1609.08630); O'Hare, Kavanagh & Green (2017) on
 time-integrated directional detection, [arXiv:1708.02959](https://arxiv.org/abs/1708.02959);

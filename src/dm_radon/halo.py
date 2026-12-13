@@ -17,7 +17,7 @@ from math import erf, sqrt
 import numpy as np
 
 from ._validation import finite_array, offsets_1d, positive_scalar, unit_directions, vector3
-from .radon import maxwellian_normalization, particle_radon
+from .radon import covariance_matrix, maxwellian_normalization, particle_radon
 
 
 _erf_array = np.vectorize(erf, otypes=[float])
@@ -78,27 +78,30 @@ class MaxwellianHalo:
         v_e - v_esc and, by Newton's shell theorem, eta = 1 / v_e there.
         """
         vmin = offsets_1d(vmin)
+        if np.any(vmin < 0):
+            raise ValueError("vmin must be nonnegative")
         relative = vector3(lab_velocity, "lab_velocity") - np.asarray(self.bulk_velocity)
         v0 = self.most_probable_speed
         x = vmin / v0
         y = float(np.linalg.norm(relative)) / v0
         z = self.escape_speed / v0
         if np.isinf(z):
-            norm, tail = 1.0, 0.0
-        else:
-            norm = erf(z) - 2.0 / np.sqrt(np.pi) * z * np.exp(-z**2)
-            tail = np.exp(-z**2)
+            if y < 1e-6:
+                return 2.0 / (np.sqrt(np.pi) * v0) * np.exp(-x**2)
+            return (_erf_array(x + y) - _erf_array(x - y)) / (2.0 * v0 * y)
+        norm = erf(z) - 2.0 / np.sqrt(np.pi) * z * np.exp(-z**2)
+        tail = np.exp(-z**2)
         if y < 1e-6:
             # Co-moving observer: the y -> 0 limit, accurate to O(y^2) and free of the
             # cancellation in [erf(x + y) - erf(x - y)] / y.
             eta = 2.0 / (np.sqrt(np.pi) * v0 * norm) * (np.exp(-x**2) - tail)
             return np.where(x < z, eta, 0.0)
         low = (_erf_array(x + y) - _erf_array(x - y) - 4.0 / np.sqrt(np.pi) * y * tail)
-        mid = (erf(z) if np.isfinite(z) else 1.0) - _erf_array(x - y) \
-            - 2.0 / np.sqrt(np.pi) * (z + y - x) * tail
+        mid = erf(z) - _erf_array(x - y) - 2.0 / np.sqrt(np.pi) * (z + y - x) * tail
         eta = np.where(x < z + y, mid, 0.0)
         eta = np.where(x < z - y, low, eta)
-        eta = eta / (2.0 * norm * v0 * y)
+        # Clip the O(1e-19) negative round-off left by cancellation near the endpoint.
+        eta = np.maximum(eta / (2.0 * norm * v0 * y), 0.0)
         return np.where(x < y - z, 1.0 / (v0 * y), eta)
 
     def sample(self, size, rng):
@@ -151,9 +154,7 @@ class GaussianHalo:
 
     def __post_init__(self):
         mean = vector3(self.mean, "mean")
-        covariance = finite_array(self.covariance, "covariance")
-        if covariance.shape != (3, 3):
-            raise ValueError("covariance must have shape (3, 3)")
+        covariance, _ = covariance_matrix(self.covariance)
         object.__setattr__(self, "mean", tuple(map(float, mean)))
         object.__setattr__(self, "covariance", tuple(tuple(map(float, row)) for row in covariance))
 
@@ -261,4 +262,8 @@ def mean_inverse_speed(halo, vmin, lab_velocity, directions=None, solid_angles=N
         return halo.mean_inverse_speed(vmin, lab_velocity)
     if directions is None or solid_angles is None:
         raise ValueError("directions and solid_angles are required for numerical eta")
-    return halo.radon(vmin, directions, lab_velocity) @ np.asarray(solid_angles) / (2.0 * np.pi)
+    directions = unit_directions(directions)
+    weights = finite_array(solid_angles, "solid_angles").reshape(-1)
+    if weights.size != directions.shape[0] or np.any(weights < 0):
+        raise ValueError("solid_angles must be nonnegative, one per direction")
+    return halo.radon(vmin, directions, lab_velocity) @ weights / (2.0 * np.pi)

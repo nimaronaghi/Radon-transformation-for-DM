@@ -4,6 +4,45 @@ All notable changes to this project are documented here. The project follows
 [Semantic Versioning](https://semver.org/); before 1.0 the API may change between minor
 versions.
 
+## [0.3.0] – 2026-12-12
+
+Statistical rigour and scope, after an independent adversarial review of 0.2.0.
+
+### Changed
+- **Isotropy thresholds** (`isotropy_threshold`, `events_to_reject_isotropy`): the median of
+  a discrete test statistic is not monotonic in N, so the bisection for "the first N that
+  crosses" could miss the crossing (it returned 371 where 369 already qualified). The
+  required N now comes from a least-squares fit Z(N) = a√N + b to Monte Carlo medians around
+  the crossing, with an uncertainty from the fit; event caps and significances are validated.
+- **Energy-integrated axial blind spot** reinterpreted: near 23 GeV the recoil quadrupole
+  changes sign across the energy window and cancels in the integrated map. Keeping recoil
+  energies in a few bins removes it (about 15,000 → 320 events); Figure 2(b) now shows the
+  binned requirement. The search verifies its bracket and reports absent features as `None`.
+- The ephemeris cross-check is now described correctly: Astropy's default solar-system
+  ephemeris (ERFA `epv00`), not a JPL kernel; the test tolerance matches the documented
+  0.02 km/s.
+- Mirror-halo comparisons report residual divergences instead of cutting them at 10⁻⁹, round
+  event counts up, and record the mirror's bulk speed and unbound fraction.
+- Documentation separates event-count from exposure gains, states the translated-Maxwellian
+  model's limits, labels the nominal significance convention, and removes exploratory
+  numbers that the repository cannot reproduce.
+
+### Added
+- `calibrated_significance`: converts the median test statistic into a significance
+  calibrated on simulated isotropic experiments (the nominal 3σ headline counts correspond
+  to 2.9–3.1σ).
+- Studies record integrated rates and exposures, energy-window dependence of the flow's
+  gain, the fraction of each translated flow above the Galactic escape speed, the precise
+  time of the annual maximum of |V_lab|, and provenance (source hashes, git commit).
+
+### Fixed
+- `directional_rate` silently halved the rate of targets listing a nucleus twice; `Target`
+  now rejects duplicate components.
+- `GaussianHalo` accepted non-positive-definite covariances; `sky_probabilities` accepted
+  negative rates; the closed-form η accepted negative v_min, warned for untruncated halos and
+  could return −10⁻¹⁹ near the escape endpoint; numerical η rejected two-dimensional
+  solid-angle grids.
+
 ## [0.2.0] – 2026-12-12
 
 From velocity projections to directional-detection physics.

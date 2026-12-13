@@ -33,9 +33,11 @@ def _save(fig, path, formats=("pdf", "svg", "png")):
     logging.getLogger("fontTools").setLevel(logging.ERROR)
     try:
         # A caller's savefig.bbox='tight' must not change the physical canvas.
-        with plt.rc_context({"savefig.bbox": None}):
+        with plt.rc_context({"savefig.bbox": None, "svg.hashsalt": "dm-radon"}):
             for suffix in formats:
-                metadata = {"Creator": "dm-radon"} if suffix == "pdf" else None
+                # No timestamps, so regenerated files are byte-identical when nothing changed.
+                metadata = {"pdf": {"Creator": "dm-radon", "CreationDate": None},
+                            "svg": {"Date": None}}.get(suffix)
                 target = path.with_suffix(f".{suffix}")
                 fig.savefig(target, bbox_inches=None, metadata=metadata)
                 if suffix == "svg":

@@ -75,6 +75,22 @@ def maxwellian_radon(offsets, directions, dispersion, escape_speed=np.inf, mean=
     return np.maximum(values, 0.0)
 
 
+def covariance_matrix(covariance):
+    """Validate a (3, 3) symmetric positive-definite covariance; return it and its Cholesky factor."""
+    covariance = _finite_array(covariance, "covariance")
+    if covariance.shape != (3, 3):
+        raise ValueError("covariance must have shape (3, 3)")
+    scale = np.max(np.abs(covariance))
+    if not np.allclose(covariance, covariance.T, rtol=1e-12, atol=scale * 1e-12):
+        raise ValueError("covariance must be symmetric")
+    covariance = covariance / 2.0 + covariance.T / 2.0
+    try:
+        factor = np.linalg.cholesky(covariance)
+    except np.linalg.LinAlgError as exc:
+        raise ValueError("covariance must be positive definite") from exc
+    return covariance, factor
+
+
 def gaussian_radon(offsets, directions, mean, covariance, bandwidth=0.0):
     """Analytic Radon transform of a normalized, untruncated 3D Gaussian.
 
@@ -89,16 +105,7 @@ def gaussian_radon(offsets, directions, mean, covariance, bandwidth=0.0):
     bandwidth = _bandwidth(bandwidth, allow_zero=True)
     if mean.shape != (3,):
         raise ValueError("mean must have shape (3,)")
-    if covariance.shape != (3, 3):
-        raise ValueError("covariance must have shape (3, 3)")
-    scale = np.max(np.abs(covariance))
-    if not np.allclose(covariance, covariance.T, rtol=1e-12, atol=scale * 1e-12):
-        raise ValueError("covariance must be symmetric")
-    covariance = covariance / 2.0 + covariance.T / 2.0
-    try:
-        factor = np.linalg.cholesky(covariance)
-    except np.linalg.LinAlgError as exc:
-        raise ValueError("covariance must be positive definite") from exc
+    covariance, factor = covariance_matrix(covariance)
     with np.errstate(over="ignore", invalid="ignore"):
         projected_mean = directions @ mean
         projected_factor = directions @ factor

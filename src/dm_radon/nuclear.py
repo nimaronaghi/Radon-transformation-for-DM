@@ -91,6 +91,9 @@ class Target:
         fractions = finite_array([f for _, f in self.components], "mass fractions")
         if fractions.size == 0 or np.any(fractions < 0) or not np.isclose(fractions.sum(), 1.0):
             raise ValueError("mass fractions must be nonnegative and sum to one")
+        keys = [(nucleus.symbol, nucleus.mass_number) for nucleus, _ in self.components]
+        if len(set(keys)) != len(keys):
+            raise ValueError("each nucleus may appear once; add up its mass fractions")
 
     @classmethod
     def from_molar_composition(cls, name, molecules):
@@ -118,8 +121,15 @@ class Target:
     def single(cls, symbol):
         return cls(symbol, ((NUCLEI[symbol], 1.0),))
 
+    def labels(self):
+        """One label per component: the symbol, or A + symbol when isotopes share one."""
+        symbols = [nucleus.symbol for nucleus, _ in self.components]
+        return [nucleus.symbol if symbols.count(nucleus.symbol) == 1
+                else f"{nucleus.mass_number}{nucleus.symbol}" for nucleus, _ in self.components]
+
     def mass_fractions(self):
-        return {nucleus.symbol: fraction for nucleus, fraction in self.components}
+        return {label: fraction for label, (_, fraction) in zip(self.labels(), self.components,
+                                                                  strict=True)}
 
     def describe(self):
         return {"name": self.name,

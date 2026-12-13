@@ -27,9 +27,29 @@ jobs:
         with:
           python-version: ${{ matrix.python }}
       - run: python -m pip install -e ".[dev,validation]"
-      - name: Physics and software tests (includes the JPL-ephemeris cross-check)
+      - name: Physics and software tests (includes the Astropy ephemeris cross-check)
         run: python -m pytest
       - name: Estimator demo, end to end
         run: dm-radon demo --samples 500 --nlon 24 --nlat 12 --output results/ci-demo
       - name: Study pipeline, end to end at coarse resolution
         run: dm-radon reproduce --quick --output results/ci-reproduce
+
+  wheel:
+    # The tests above use an editable install; this job checks the built distribution.
+    runs-on: ubuntu-latest
+    env:
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install build
+      - run: python -m build --wheel --outdir dist
+      - name: Install the wheel into a clean environment and run the tests against it
+        run: |
+          python -m venv /tmp/wheel-env
+          /tmp/wheel-env/bin/python -m pip install "dm-radon[dev,validation] @ file://$(ls -d "$PWD"/dist/*.whl)"
+          cp -r tests /tmp/wheel-tests
+          cd /tmp && /tmp/wheel-env/bin/python -m pytest -q /tmp/wheel-tests
+          /tmp/wheel-env/bin/dm-radon reproduce --quick --output /tmp/wheel-reproduce

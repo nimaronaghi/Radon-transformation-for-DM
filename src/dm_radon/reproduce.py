@@ -1,13 +1,15 @@
 """Regenerate every committed figure and its machine-readable results.
 
-    dm-radon reproduce --output figures            # full precision (tens of minutes)
+    dm-radon reproduce --output figures            # full precision (about 15 minutes)
     dm-radon reproduce --output results/quick --quick   # smoke test (about a minute)
 """
 
 from dataclasses import replace
+import hashlib
 import json
 from pathlib import Path
 import platform
+import subprocess
 import time
 
 import matplotlib
@@ -33,10 +35,38 @@ def _jsonable(value):
     return value
 
 
+def _git(package, *arguments):
+    try:
+        return subprocess.run(["git", *arguments], cwd=package, capture_output=True, text=True,
+                              timeout=10, check=True).stdout.strip()
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def _provenance():
+    """Package version, source hashes, git state (when available) and library versions."""
+    package = Path(__file__).resolve().parent
+    sources = {path.name: hashlib.sha256(path.read_bytes()).hexdigest()[:16]
+               for path in sorted(package.glob("*.py"))}
+    commit = _git(package, "rev-parse", "HEAD") or None
+    changes = _git(package, "status", "--porcelain", "--", ".")
+    modified = None if commit is None or changes is None else bool(changes)
+    try:
+        import astropy
+        astropy_version = astropy.__version__
+    except ImportError:
+        astropy_version = None
+    return {"package_version": __version__, "git_commit": commit,
+            "package_source_modified_since_commit": modified, "source_sha256_16": sources,
+            "runtime": {"python": platform.python_version(), "numpy": np.__version__,
+                        "matplotlib": matplotlib.__version__, "astropy": astropy_version}}
+
+
 def run(output, quick=False, log=print):
     """Run all studies, write figures (PDF + PNG) and ``results.json`` to ``output``."""
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
+    provenance = _provenance()
     benchmark = Benchmark()
     if quick:
         benchmark = replace(benchmark, nlon=36, nlat=18, n_energy=40, n_realizations=300, grid=None)
@@ -53,7 +83,8 @@ def run(output, quick=False, log=print):
     plot_flow_maps(maps, output)
     if quick:
         iso = step("isotropy", study_isotropy, benchmark, flow_scan=(-75, 0, 75, 150),
-                   masses=(10.0, 100.0, 1000.0), mc_flows=(0.0, 75.0), mc_masses=(100.0,))
+                   masses=(10.0, 100.0, 1000.0), mc_flows=(0.0, 75.0), mc_masses=(100.0,),
+                   calibration_null=20_000)
         ro = step("readout", study_readout, benchmark, efficiencies=(0.5, 0.75, 1.0),
                   resolutions_deg=(0.0, 30.0), mc_points=((1.0, 0.0),))
         annual = step("annual", study_annual, benchmark, n_times=8,
@@ -69,21 +100,23 @@ def run(output, quick=False, log=print):
     plot_readout(ro, output)
     plot_annual(annual, output, benchmark.date)
     plot_validation(valid, output)
+    lab = valid["lab"]
     summary = {
-        "package_version": __version__,
-        "runtime": {"python": platform.python_version(), "numpy": np.__version__,
-                    "matplotlib": matplotlib.__version__},
+        "provenance": provenance,
         "quick": bool(quick), "seconds": timings,
         "benchmark": benchmark.describe(),
         "maps": maps["summary"],
         "isotropy": iso, "readout": ro,
-        "annual": {"seasonal": annual["seasonal"], "mirror": annual["mirror"],
-                   "times_utc": annual["times_utc"],
-                   "mean_lab_velocity_km_s": annual["mean_lab_velocity_km_s"]},
+        "annual": {key: annual[key] for key in ("seasonal", "mirror", "times_utc",
+                                                "mean_lab_velocity_km_s", "energy_edges_kev")},
         "validation": {"radon_rms_relative": valid["radon"]["rms_relative"],
+                       "radon_bandwidth_km_s": valid["radon"]["bandwidth"],
+                       "radon_particles": valid["radon"]["n_particles"],
                        "spectrum_max_relative_difference": valid["spectrum"]["max_relative_difference"],
-                       "lab_max_speed_date": valid["lab"]["max_speed_date"],
-                       "ephemeris_deviation_km_s": valid["lab"]["ephemeris_tolerance_km_s"]},
+                       "lab_max_speed_utc": lab["max_speed_utc"],
+                       "lab_max_speed_km_s": lab["max_speed_km_s"],
+                       "astropy_erfa_max_deviation_km_s": lab["astropy_erfa_max_deviation_km_s"],
+                       "statistics": valid["statistics"]},
     }
     (output / "results.json").write_text(json.dumps(_jsonable(summary), indent=1) + "\n",
                                          encoding="utf-8", newline="\n")
