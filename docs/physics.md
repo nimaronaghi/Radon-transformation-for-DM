@@ -1,7 +1,9 @@
 # Physics and conventions
 
-This page defines every quantity the package computes, with its units, frame and source.
-Equation numbers refer to the cited papers.
+The [benchmark](results.md#benchmark) starts with particle velocities in the Galactic
+rest frame. The steps below connect these velocities to a nuclear recoil rate, a
+detector response and a test of isotropy. Equation numbers refer to the
+[cited papers](#references).
 
 ## Frames and units
 
@@ -29,10 +31,10 @@ with **v**_LSR = (0, 220, 0) km/s, the solar peculiar velocity (11.1, 12.24, 7.2
 (Schönrich, Binney & Dehnen 2010), Earth's orbital velocity **v**_⊕ and the site's
 rotational velocity (≤ 0.47 km/s). `dm_radon.lab` computes **v**_⊕ from the Astronomical
 Almanac low-precision solar coordinates with Keplerian eccentricity terms, rotated
-ecliptic → ICRS → Galactic with the Hipparcos matrix. It agrees with Astropy's default
-solar-system ephemeris (the ERFA `epv00` series, not a JPL kernel) to better than 0.02 km/s
-over 2026. Including the rotation at LNGS, |**V**_lab| peaks on 1 June 2026 at
-21:35 UTC (248.58 km/s); without the rotation term, at 21:16 UTC (248.33 km/s).
+ecliptic → ICRS → Galactic with the Hipparcos matrix. In the [daily comparison](validation.md)
+with Astropy's default solar-system ephemeris (ERFA `epv00`), the maximum velocity
+difference is 0.0168 km/s. Including rotation at Gran Sasso, the modeled laboratory
+speed peaks near 21:35 UTC on 1 June 2026 at 248.58 km/s.
 
 ## The velocity Radon transform
 
@@ -85,11 +87,10 @@ truncation sphere) with **u**_b; its transform is the SHM evaluated with **V**_l
 The *counter-rotating flow* of the studies has u_φ = +75 km/s, i.e. **u**_b = (0, −75, 0) km/s.
 Reynoso-Cordova et al. (2026) report that the azimuthal-velocity distribution of their Auriga
 Milky Way–LMC analogue *peaks* near this value; using it as the *mean* of a translated
-Maxwellian is a modelling assumption. Two consequences of the translation are worth stating:
-the recoil distribution stays axisymmetric about the effective wind **V**_lab − **u**_b, so
-the model cannot reproduce the asymmetric, preferred-azimuth features of the simulated maps;
-and the moved truncation sphere places 0.48% of the particles above v_esc in the Galactic
-frame (3.6% for the 200 km/s end of the flow scan).
+Maxwellian is a modelling assumption. The distribution stays axisymmetric about the
+relative velocity **V**_lab − **u**_b, so the model cannot reproduce the preferred
+azimuths of the simulated maps. Moving the truncation sphere places about 0.5% of
+the particles above v_esc in the Galactic frame (3.6% at the 200 km/s end of the scan).
 
 **Other models.** `GaussianHalo` is an untruncated multivariate Gaussian (for example a
 triaxial, radially anisotropic halo); `ParticleHalo` wraps simulation velocities and
@@ -108,10 +109,11 @@ fractions C_i (Reynoso-Cordova et al. 2026, Eq. 2):
 \frac{d^2R}{dE_R\,d\Omega}=\frac{\rho_\chi\,\sigma_p}{4\pi\,m_\chi\,\mu_{\chi p}^2}\sum_i C_i A_i^2F_i^2(E_R)\,\hat f\big(v_{\min,i}(E_R),\hat{\mathbf q}\big).
 ```
 
-Integrating over the sky gives the familiar dR/dE_R = ρσ_p/(2 m_χ μ²) Σ C_i A_i² F_i² η,
-which the tests check to 10⁻⁶ or better. In units of events/(tonne yr keV sr) the prefactor
-is 0.048 ρ₀.₃ σ₄₈ /(4π m_χ μ²) with masses in GeV and f̂ in s/km, matching Eq. 16 of the
-same paper. Form factors are Helm with the Lewin & Smith (1996) parameters.
+Integrating over the sky gives dR/dE_R = ρσ_p/(2 m_χ μ²) Σ C_i A_i² F_i² η.
+The [rate tests](../tests/test_rates.py) compare the two calculations for four masses
+and two halo velocities. In events/(tonne yr keV sr) the prefactor is
+0.048 ρ₀.₃ σ₄₈ /(4π m_χ μ²) with masses in GeV and f̂ in s/km, matching Eq. 16 of
+the same paper. Form factors are Helm with the Lewin & Smith (1996) parameters.
 
 **Targets.** `Target.from_molar_composition` converts volume or partial-pressure ratios into
 mass fractions. The benchmark gas He:CF₄ (60:40 by volume, CYGNO-like) has mass fractions
@@ -126,7 +128,8 @@ recoil directions onto what a detector records:
   p_obs(q̂) = ε p(q̂) + (1 − ε) p(−q̂). ε = 1 is full recognition; ε = 0.5 is an axial detector.
 * **Angular resolution**: a von Mises–Fisher kernel exp(κ q̂·q̂′) with κ = 1/σ_θ². The
   discretized kernel is balanced by symmetric Sinkhorn scaling to a doubly stochastic
-  matrix, so probability is conserved and an isotropic map stays isotropic to 10⁻¹³.
+  matrix. This conserves probability and keeps a uniform sky uniform. The
+  [readout tests](../tests/test_sky.py) check the latter to a relative tolerance of 10⁻¹².
 
 σ_θ is the small-angle width *per transverse coordinate*. Other conventions quote larger
 numbers for the same kernel, so compare like with like:
@@ -153,7 +156,10 @@ alternative is the mixture (1 − μ) p_iso + μ p with 0 ≤ μ ≤ 1 and
 \mathrm{TS}=2\Big[\max_{\mu}\ln L(\mu)-\ln L(0)\Big],\qquad Z=\sqrt{\mathrm{median}\ \mathrm{TS}}.
 ```
 
-The maximization over μ is exact (the log-likelihood is concave in μ).
+The log-likelihood is concave in μ. The [implementation](../src/dm_radon/statistics.py)
+checks both endpoints and uses bisection on the derivative for an interior maximum.
+It processes trials in batches to limit memory use. For large samples it counts
+events in each cell, which gives the same likelihood as summing over tracks.
 
 **Thresholds.** The median of a discrete statistic is not monotonic in N: on a coarse sky,
 or for few events, Z(N) can fall below the target after first crossing it. The required
@@ -167,21 +173,24 @@ asymptotic null distribution of a likelihood ratio whose parameter sits on the b
 μ = 0, a 50:50 mixture of zero and χ²₁ (Chernoff 1954). `calibrated_significance` checks this
 by simulating isotropic experiments analysed with the same template: at the headline 3σ
 counts the median test statistic is exceeded by 0.11–0.18% of isotropic experiments, i.e.
-2.9–3.1σ one-sided (3σ corresponds to 0.135%). The suite tests both the asymptotic mixture and the exact single-event
-case. The 5σ values use the asymptotic convention without simulation.
+2.9–3.1σ one-sided (3σ corresponds to 0.135%). See the
+[calibration results](validation.md#checking-the-isotropy-test). The 5σ thresholds
+also use Monte Carlo signal samples, but have no separate null calibration.
 
-**Asimov approximation.** For scans TS_A = 2N·KL(p‖p_iso) gives N_A = Z²/[2 KL]; it agrees
-with the fitted Monte Carlo thresholds to within 8% across all benchmarks shown: to 1–3% for
-axial readout, while for signed readout, where only tens of events are needed, it is 2–7%
-high.
+**Asimov approximation.** The Kullback–Leibler divergence (KL) measures the
+expected log-likelihood ratio per event. For scans, TS_A = 2N·KL(p‖p_iso) gives
+N_A = Z²/[2 KL]. At 100 GeV the signed 3σ estimates exceed the fitted crossings
+by 4.8% for the SHM and 6.4% for the flow. The corresponding differences for
+axial readout are 1.2% and 0.5%. These percentages use the continuous crossings
+with perfect angular resolution in [the saved results](../figures/results.json).
 
 **Energy information.** The default test uses energy-integrated maps. Keeping recoil
 energies in bins replaces p by the joint distribution over (energy bin, direction), with
 the null hypothesis isotropic in direction but sharing the signal's energy spectrum, so only
 directional information counts: N_A = Z²/[2 Σ_E p(E) KL(p(q̂|E) ‖ p_iso)].
 
-The same KL machinery quantifies how well two hypotheses can be told apart, for example a
-halo and its mirror image (see the [results](results.md)).
+Replacing the uniform reference with the distribution of a second halo gives
+the Asimov comparison of [a halo and its reflection](results.md#4-annual-motion).
 
 ## References
 

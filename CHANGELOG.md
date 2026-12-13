@@ -6,7 +6,8 @@ versions.
 
 ## [0.3.0] – 2026-12-12
 
-Statistical rigour and scope, after an independent adversarial review of 0.2.0.
+This release revises how the isotropy test estimates event counts and reports
+their uncertainty.
 
 ### Changed
 - **Isotropy thresholds** (`isotropy_threshold`, `events_to_reject_isotropy`): the median of
@@ -76,7 +77,7 @@ From velocity projections to directional-detection physics.
 - Documentation: the key equations in the README, physics conventions, results, research
   notes and validation; `CITATION.cff`; executed tutorial notebook.
 
-### Fixed (from an independent review before release)
+### Fixed
 - `events_to_reject_isotropy` can return a single event.
 - The closed-form halo integral no longer loses precision for an observer nearly at rest
   with respect to the halo.
@@ -86,8 +87,7 @@ From velocity projections to directional-detection physics.
 - `dm_radon.core` split into `radon` (transforms), `kinematics` and `sky`. Import
   `minimum_speed` from `dm_radon.kinematics` and `directions_from_lb` / `sky_grid` from
   `dm_radon.sky`, or from the package top level.
-- Estimator demo outputs moved from `examples/showcase/` to
-  `examples/estimator-validation/`.
+- Moved the estimator demo outputs to `examples/estimator-validation/`.
 
 ### Removed
 - `requirements.txt` (dependencies are declared in `pyproject.toml`).

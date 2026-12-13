@@ -1,67 +1,73 @@
-# Research notes: what directional data can and cannot establish
+# What can recoil tracks tell us about dark matter?
 
-Directional detectors are usually motivated by what they *can* do: point at the dark-matter
-wind, reject isotropy with few events, separate dark matter from solar neutrinos. These
-notes collect the complementary statements developed alongside this package in late 2026:
-exact identities that limit what any analysis of recoil data can conclude, and what each
-limitation costs in events.
+A set of tracks can show a preferred axis while leaving the direction of the wind
+ambiguous. Notes 1–3 explain that ambiguity and the role of event times. Notes 4–6
+cover particle mass, energy thresholds and the direction of the Sun. Notes 7–8
+consider energy averaging and local rotation.
 
-Each entry carries one of two labels:
-
-* **Verified here.** The statement is checked by a named test or computed by a study in this
-  repository, and can be rerun with `python -m pytest` or `dm-radon reproduce`.
-* **Exploratory.** The idea comes from earlier calculations that are not part of this
-  package. It is described qualitatively; numbers that the repository cannot reproduce are
-  deliberately not quoted.
-
-None of these entries is a claim of priority; most build on established results, which are
-cited.
-
----
+**Verified here** refers to the [identity tests](../tests/test_identities.py)
+or [numerical studies](../src/dm_radon/studies.py). The
+[validation guide](validation.md#reproducing-the-checks) explains how to run them.
+**Exploratory** marks ideas from earlier calculations outside this package.
 
 ## 1. Recoil axes cannot distinguish a halo from its reflection
 
-**Statement.** A detector that measures recoil axes but not their sense records
-f̂(v_min, q̂) + f̂(v_min, −q̂), the Radon transform of f(**v**) + f(−**v**) in the laboratory
-frame. Two Galactic distributions related by a reflection through the lab velocity,
-f*(**u**) = f(2**V**_lab − **u**), therefore produce *identical* data at every energy and
-direction. An axial detector cannot tell whether the wind comes from Cygnus or from the
-opposite direction, no matter how many events it collects.
+**Statement.** At a fixed laboratory velocity, an axial detector assigns the
+same track to two opposite recoil directions. Adding their rates gives the
+Radon transform of $`f_{\rm lab}(\mathbf v)+f_{\rm lab}(-\mathbf v)`$. Reflecting
+the halo through the laboratory velocity leaves this sum unchanged at every
+energy and direction.
 
-**Derivation.** In the lab frame f*_lab(**v**) = f*(**v** + **V**_lab) = f(**V**_lab − **v**)
-= f_lab(−**v**), and folded data are blind to **v** → −**v**.
+**Derivation.** Write $`f^*(\mathbf u)=f(2\mathbf V_{\rm lab}-\mathbf u)`$ for
+the reflected Galactic distribution. In the laboratory frame,
 
-**Status.** Verified here: `test_recoil_axes_cannot_distinguish_a_halo_from_its_reflection`.
+```math
+f^*_{\rm lab}(\mathbf v)=f^*(\mathbf v+\mathbf V_{\rm lab})
+=f(\mathbf V_{\rm lab}-\mathbf v)=f_{\rm lab}(-\mathbf v).
+```
 
-**Ideal uniqueness.** If complete axial data at two *different* lab velocities agree, the
-difference of the two distributions is odd about two centres, hence periodic, hence zero for
-any integrable distribution. Earth's orbit supplies such a second velocity, which motivates
-the next two entries.
+The reflection exchanges the two terms in the sum. The
+[fixed-velocity test](../tests/test_identities.py) checks that the axial maps
+agree even when the signed maps differ.
+
+**Ideal uniqueness.** If two distributions give identical complete axial data
+at two different laboratory velocities, their difference is odd about two
+centres. This makes the difference periodic, so it must vanish for integrable
+distributions. Earth's orbit supplies a second velocity. The next two notes
+explore how much that helps in practice.
 
 ## 2. A full year of axial data keeps the ambiguity
 
-**Statement.** For a circular orbit and uniform exposure, reflecting a halo through the
-*annual-mean* lab velocity is equivalent to shifting the observation by half a year and then
-folding the recoil axes. The time-integrated axial data of the halo and of its mirror are
-identical; only the timing of events differs.
+**Statement.** For a circular orbit, uniform exposure and negligible site rotation,
+reflecting a halo through the annual mean laboratory velocity shifts the axial
+signal by half a year. Averaging over the year removes this difference.
 
-**Derivation.** Write **V**_lab(t) = **V̄** + **w**(t). For a circular orbit
-**w**(t + T/2) = −**w**(t), so the mirror f*(**u**) = f(2**V̄** − **u**) seen at time t is
-f*(**v** + **V**_lab(t)) = f(**V**_lab(t + T/2) − **v**): the parity-reversed lab-frame
-distribution of the original halo half a year later. Folding removes the parity, and a full
-year covers t and t + T/2 alike.
+**Derivation.** Write $`\mathbf V_{\rm lab}(t)=\bar{\mathbf V}+\mathbf w(t)`$.
+For a circular orbit of period $`T`$, $`\mathbf w(t+T/2)=-\mathbf w(t)`$.
+The mirror $`f^*(\mathbf u)=f(2\bar{\mathbf V}-\mathbf u)`$ therefore satisfies
 
-**Status.** Verified here for a circular orbit
-(`test_full_year_axial_data_keep_the_reflection_ambiguity_for_a_circular_orbit`). The real,
-eccentric orbit leaves a small residual: per-event KL divergences of order 10⁻¹¹ (the annual
-study finds 2.9 × 10⁻¹² for the SHM and 1.1 × 10⁻¹¹ for the flow with weekly sampling; finer
-sampling raises them by about 50%). The folded maps then differ by about 10⁻⁵ of their
-values, and of order 10¹² events would be needed to tell them apart.
+```math
+f^*(\mathbf v+\mathbf V_{\rm lab}(t))
+=f(\mathbf V_{\rm lab}(t+T/2)-\mathbf v).
+```
+
+This is the original distribution half a year later with the velocity reversed.
+Folding opposite directions removes that reversal.
+
+**Status.** Verified here for a circular orbit by
+`test_full_year_axial_data_keep_the_reflection_ambiguity_for_a_circular_orbit`.
+The [annual study](results.md#4-annual-motion) includes orbital eccentricity
+and site rotation. With 52 time samples, the residual Kullback–Leibler (KL)
+divergence per event is 2.9 × 10⁻¹² for the Standard Halo Model (SHM) and
+1.1 × 10⁻¹¹ for the shifted model.
 
 ## 3. Event times break the tie, but only weakly
 
-**Result (verified here).** In the benchmark of the [results](results.md) (100 GeV, He:CF₄,
-0.25–10 keV), the events needed to tell the wind's sense at 3σ (Asimov) are:
+**Result (verified here).** The table compares each halo with its reflection about
+the annual mean laboratory velocity for the [100 GeV benchmark](results.md#benchmark).
+It shows Asimov estimates of the number of signal events needed for 3σ separation.
+Here the reference is a second directional distribution. The earlier
+[isotropy test](results.md#2-events-to-reject-isotropy) uses a uniform sky.
 
 | Readout | SHM | Counter-rotating flow |
 | --- | ---: | ---: |
@@ -71,19 +77,17 @@ values, and of order 10¹² events would be needed to tell them apart.
 | Energy + time, no directions | 10,946 | 7,299 |
 | Axial, time-integrated | ≈ 1.5 × 10¹² | ≈ 4 × 10¹¹ |
 
-Annual motion makes the measurement possible but expensive: about 130–240 times more events
-than with head–tail recognition. The leverage is Earth's ±15 km/s projected velocity change
-against a ≈ 155 km/s dispersion, the same small ratio that controls the known annual
-directional aberration (Bozorgnia, Gelmini & Gondolo 2012). The one-day signed numbers are
-Asimov estimates rounded up; an exact calibration of the single-event likelihood ratio gives
-the same integers.
+The study divides 9 by twice the KL divergence per event and rounds up. For
+example, the signed estimates are 7.24 and 5.14 events before rounding. Earth's
+projected velocity changes by about ±15 km/s over a year, small compared with
+the ≈155 km/s dispersion of the halo. This limits how much the timing of
+individual events can tell us about the wind's direction.
 
-**What the mirror is, and is not.** The reflected halo is a mathematical construction chosen
-because the identities above make it the natural foil for axial data. It is not a plausible
-Milky Way halo: in the Galactic frame it moves at 465 km/s (SHM) or 540 km/s (flow), and 42%
-or 60% of its particles exceed the 544 km/s escape speed. The table therefore measures what
-head–tail information is worth in principle; whether *bound* halos can mimic each other in
-axial data is a separate question that these numbers do not settle.
+**Interpreting the mirror.** The reflected halos move at 465 km/s (SHM) and
+540 km/s (flow) in the Galactic frame. About 42% and 60% of their particles,
+respectively, exceed the 544 km/s escape speed. They illustrate the reflection
+symmetry. Whether two gravitationally bound halos can mimic each other this
+closely remains a separate question.
 
 ## 4. Particle mass and velocity scale are degenerate at a fixed boost
 
@@ -132,12 +136,11 @@ leaves invariant, keeps the rate and swaps the hemispheres. Earth's rotation is 
 (`test_annual_dark_matter_recoils_split_equally_about_the_sun_direction`).
 
 **Limits.** The eccentric orbit and solar gravitational focusing of slow particles break
-the exact split; neither is modelled here. More fundamentally, a two-hemisphere count cannot
-distinguish dark matter from any isotropic background: the lemma is useful inside a full
-energy–direction–time likelihood, not as a standalone discriminator (compare Grothaus,
-Fairbairn & Monroe 2014; O'Hare et al. 2015).
+the exact split. The circular-orbit test omits both. A two-hemisphere count alone
+cannot distinguish dark matter from an isotropic background. A fuller analysis
+can combine this symmetry with energy, direction and timing information.
 
-## 7. Energy-integrated axial maps hide the anisotropy near one mass (new in this work)
+## 7. Why energy averaging hides a directional signal
 
 **Result (verified here).** Without head–tail recognition the leading anisotropy is the
 quadrupole ⟨P₂(q̂·ŵ)⟩ of the folded recoil distribution about the wind direction ŵ. Recoils
@@ -146,14 +149,15 @@ spread into a wide ring (⟨P₂⟩ < 0) when it is small. Within one energy win
 at m_χ ≈ 23 GeV on He:CF₄, ⟨P₂⟩ runs from −0.14 at 0.25 keV to +0.14 at 10 keV, and the two
 cancel in the energy-integrated map. An axial analysis of that map then needs
 ≈ 1.5 × 10⁴ events, against ≈ 370 at 100 GeV; the counter-rotating flow moves the feature
-to ≈ 18.4 GeV and lowers it to ≈ 2.6 × 10³ events. The maximum lies close to, not exactly
-at, the mass where the integrated ⟨P₂⟩ vanishes (22.5 and 17.9 GeV).
+to ≈ 18.4 GeV and lowers it to ≈ 2.6 × 10³ events. Both maxima lie close to the
+masses where the integrated ⟨P₂⟩ vanishes (22.5 and 17.9 GeV, respectively).
 
-This is a property of energy-integrated analyses, not of axial detectors: keeping recoil
-energies in two logarithmic bins already reduces the SHM requirement to ≈ 570 events, and
-four bins to ≈ 320. Because the cancellation depends on where the window cuts the energy
-spectrum, the mass at which it occurs moves with the analysis window. Signed readout has no
-such gap because the dipole does not cancel. See Fig. 2(b) of the [results](results.md).
+The cancellation depends on how the analysis groups the recoils. Two logarithmic
+energy bins reduce the axial SHM estimate to 571 events and four bins to 323.
+These are [Asimov estimates](physics.md#rejecting-isotropy). The comparison
+sky has the same energy spectrum as the signal, so the gain comes from the
+directional patterns within each bin. Signed tracks retain a dipole across the
+window. See [Figure 2 and the binning comparison](results.md#why-keep-the-recoil-energy).
 
 ## 8. Can a detector establish the sign of the local rotation?
 
